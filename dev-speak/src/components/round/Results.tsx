@@ -10,7 +10,8 @@ import { Footer, StepLayout } from './StepLayout';
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <View style={layout.grow}>
+    // One element for screen readers: "5 Spoken", not "5" then "Spoken".
+    <View style={layout.grow} accessible accessibilityLabel={`${value} ${label}`}>
       <Card tone="tint">
         <T variant="title" tone="onTint" center>{value}</T>
         <T variant="label" tone="onTint" center>{label}</T>

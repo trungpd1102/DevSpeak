@@ -9,7 +9,7 @@ Status: M0 and M1 built (2026-12-18); M1 waits for a week of real use. Each step
 | --- | --- |
 | 8 to 12 free hours a week, no nights | a week is about 10 hours; a milestone is 2 to 3 weeks |
 | the app already works (cards, FSRS, dictation, pairs, speaking) | nothing is thrown away; each step keeps the app usable |
-| `npm test` and `npm run typecheck` must stay green | run both before every commit |
+| `npm test`, `npm run typecheck` and `npm run e2e` must stay green | run all three before every commit; every step ships with unit tests (`*.test.ts` next to the code) and an e2e test of its user flow (`e2e/*.spec.ts`, Playwright on the web build in Chrome at 360 px) |
 | strict TypeScript rules (no loops, no `let`, no `switch`, no `any`) | pure functions in `lib/`, tested with `node --test` |
 | the user, not Claude, signs in to AWS, Expo and Google | those steps are marked **user** |
 
@@ -87,7 +87,7 @@ Goal: a mixed round of quizzes and speaking, with results. Only speaking changes
 
 Done when: 20 cards go through a round on the phone without a crash; tests cover every rule in "Key decisions"; the user has studied with it for a week and the round length feels right.
 
-Checked 2026-12-18 on the Android emulator: a mixed round, a quiz-only round, relearning after Again, results, settings, export, both languages. Fixes: `toSorted` and `findLast` are missing in Hermes on Expo Go, so the code uses a spread copy instead; the "My voice" wave now sits under its button. Still to do: a 20-card round on a real phone (the deck gave 8 new cards a day) and a week of real use.
+Checked 2026-12-18 on the Android emulator: a mixed round, a quiz-only round, relearning after Again, results, settings, export, both languages. Fixes: `toSorted` and `findLast` are missing in Hermes on Expo Go, so the code uses a spread copy instead; the "My voice" wave now sits under its button. E2E tests added: `e2e/round.spec.ts` and `e2e/settings.spec.ts`, 18 tests covering every M1 step. They found a bug: the round was built before the voice check finished, so a device with no English voice still got listening questions; the round now waits for the check. Still to do: a 20-card round on a real phone (the deck gave 8 new cards a day) and a week of real use.
 
 ## M2 Server (4 weeks)
 
@@ -159,7 +159,7 @@ Done when: the APK reminds you offline; a round can use all four quiz kinds; the
 
 - Write the test, then the function, then the screen.
 - Commit after each checkbox; message says what changed and why.
-- Before each commit: `npm test`, `npm run typecheck`, and in `server/` the same.
+- Before each commit: `npm test`, `npm run typecheck`, `npm run e2e`, and in `server/` the same.
 - After each milestone: update `architecture.md`, `architecture.en.md`, `features.csv` (`clone` column) and this plan. Re-estimate the remaining weeks.
 - Nothing from MochiVocab, Duolingo or ELSA other than layout ideas.
 - No secrets in the repository; AWS keys stay in the AWS CLI's own files.

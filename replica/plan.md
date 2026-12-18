@@ -9,7 +9,7 @@ Trạng thái: đã làm xong M0 và M1 (2026-12-18); M1 chờ một tuần dùn
 | --- | --- |
 | 8 đến 12 giờ rảnh mỗi tuần, không làm đêm | một tuần tính là 10 giờ; một chặng dài 2 đến 3 tuần |
 | app đang chạy được (thẻ, FSRS, nghe chép, âm dễ lẫn, nói) | không bỏ gì; sau mỗi bước app vẫn dùng được |
-| `npm test` và `npm run typecheck` phải luôn xanh | chạy cả hai trước mỗi commit |
+| `npm test`, `npm run typecheck` và `npm run e2e` phải luôn xanh | chạy cả ba trước mỗi commit; mỗi bước có kiểm thử đơn vị (`*.test.ts` cạnh mã) và kiểm thử e2e cho luồng người dùng (`e2e/*.spec.ts`, Playwright trên bản web trong Chrome, rộng 360 px) |
 | quy tắc TypeScript chặt (không vòng lặp, không `let`, không `switch`, không `any`) | hàm thuần trong `lib/`, kiểm thử bằng `node --test` |
 | người dùng, không phải Claude, đăng nhập AWS, Expo và Google | các bước đó ghi **người dùng** |
 
@@ -87,7 +87,7 @@ Mục tiêu: một lượt trộn trắc nghiệm và nói, có màn kết quả
 
 Xong khi: 20 thẻ đi hết một lượt trên điện thoại không lỗi; kiểm thử phủ mọi quy tắc ở "Quyết định chính"; người dùng đã học bằng nó một tuần và thấy độ dài lượt vừa.
 
-Đã kiểm tra 2026-12-18 trên máy ảo Android: một lượt trộn, một lượt chỉ trắc nghiệm, học lại sau khi chấm Quên, màn kết quả, cài đặt, xuất dữ liệu, cả hai ngôn ngữ. Đã sửa: Hermes trong Expo Go không có `toSorted` và `findLast`, nên mã dùng bản sao bằng spread; sóng âm "Giọng tôi" nay nằm dưới nút. Còn lại: một lượt 20 thẻ trên điện thoại thật (bộ thẻ chỉ cho 8 thẻ mới mỗi ngày) và một tuần dùng thật. Máy chủ (4 tuần)
+Đã kiểm tra 2026-12-18 trên máy ảo Android: một lượt trộn, một lượt chỉ trắc nghiệm, học lại sau khi chấm Quên, màn kết quả, cài đặt, xuất dữ liệu, cả hai ngôn ngữ. Đã sửa: Hermes trong Expo Go không có `toSorted` và `findLast`, nên mã dùng bản sao bằng spread; sóng âm "Giọng tôi" nay nằm dưới nút. Đã thêm kiểm thử e2e: `e2e/round.spec.ts` và `e2e/settings.spec.ts`, 18 bài phủ mọi bước của M1. Chúng tìm ra một lỗi: lượt ôn được tạo trước khi kiểm tra giọng đọc xong, nên máy không có giọng tiếng Anh vẫn nhận câu hỏi nghe; nay lượt ôn chờ kiểm tra xong. Còn lại: một lượt 20 thẻ trên điện thoại thật (bộ thẻ chỉ cho 8 thẻ mới mỗi ngày) và một tuần dùng thật. Máy chủ (4 tuần)
 
 Mục tiêu: đăng nhập trên PC và điện thoại, học ở máy nào cũng thấy cùng tiến độ.
 
@@ -157,7 +157,7 @@ Xong khi: APK nhắc được khi mất mạng; một lượt dùng được c�
 
 - Viết kiểm thử, rồi hàm, rồi màn hình.
 - Commit sau mỗi ô đánh dấu; lời commit ghi đã đổi gì và vì sao.
-- Trước mỗi commit: `npm test`, `npm run typecheck`, trong `server/` cũng vậy.
+- Trước mỗi commit: `npm test`, `npm run typecheck`, `npm run e2e`, trong `server/` cũng vậy.
 - Xong mỗi chặng: cập nhật `architecture.md`, `architecture.en.md`, `features.csv` (cột `clone`) và kế hoạch này. Tính lại số tuần còn lại.
 - Không lấy gì của MochiVocab, Duolingo hay ELSA ngoài ý bố cục.
 - Không để bí mật trong kho git; khóa AWS nằm trong tệp riêng của AWS CLI.

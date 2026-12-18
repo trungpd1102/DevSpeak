@@ -53,10 +53,17 @@ function StepView({ step, round, cardsById, deck, seed, onQuizAnswer, onNext, on
   return <SayStep card={card} stored={srs[card.id]} onGrade={(option) => onGrade(card, option)} />;
 }
 
+/** The round is built once, so it waits until we know whether the device can speak English. */
 export default function RoundScreen() {
+  const voiceStatus = useVoiceStatus();
+  const colors = useColors();
+  if (voiceStatus === 'loading') return <View style={[styles.screen, { backgroundColor: colors.bg }]} />;
+  return <RoundRunner canListen={voiceStatus === 'ready'} />;
+}
+
+function RoundRunner({ canListen }: { canListen: boolean }) {
   const params = useLocalSearchParams<Params>();
   const { deck, srs, days, settings, gradeCard, logPractice } = useStore();
-  const voiceStatus = useVoiceStatus();
   const t = useT();
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -71,7 +78,7 @@ export default function RoundScreen() {
       mode: readMode(params.mode),
       size: readSize(params.size, settings.roundSize),
       newLeft: newCardsLeft(dayLog(days, now)),
-      canListen: voiceStatus !== 'missing',
+      canListen,
     });
   };
 
