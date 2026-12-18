@@ -15,16 +15,15 @@ Many vocabulary apps only teach you to recognise a word. DevSpeak makes you prod
 - **Vietnamese or English interface**, light or dark, four colour themes.
 - **Your data stays on your device.** No account yet; you can export everything to a JSON file from Settings.
 
-## Status
+## Screenshots
 
-| milestone | what | state |
-| --- | --- | --- |
-| M0 | foundations: cards, FSRS, recording, look and feel | done |
-| M1 | mixed quiz and speaking rounds, results, settings, themes | done |
-| M2 | accounts and sync between phone and PC (AWS) | in progress |
-| M3 | daily reminders | planned |
+| Today | Cards | Quiz | Speaking |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/today.png" width="200" alt="Today tab: the week's streak and today's activities"> | <img src="docs/screenshots/cards.png" width="200" alt="Cards tab: today's cards, a short round, and quiz-only mode"> | <img src="docs/screenshots/quiz-right.png" width="200" alt="A quiz answered right, with the sentence, its situation and a tip"> | <img src="docs/screenshots/say-flipped.png" width="200" alt="A speaking card flipped to the model sentence, with Again, Hard, Good and Easy grades"> |
 
-The full plan is in [replica/plan.en.md](replica/plan.en.md).
+| Round done | Listen | Settings (dark, Ocean) | Today (dark) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/results.png" width="200" alt="Results after a round: cards recognised and spoken"> | <img src="docs/screenshots/listen.png" width="200" alt="Listen tab: dictation, sound pairs and IT words"> | <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings in dark mode with the four colour themes"> | <img src="docs/screenshots/today-dark.png" width="200" alt="Today tab in dark mode with the Ocean theme"> |
 
 ## Repository layout
 
@@ -37,6 +36,7 @@ The full plan is in [replica/plan.en.md](replica/plan.en.md).
 │   ├── src/data/       built-in cards and practice sentences
 │   ├── src/i18n/       Vietnamese and English text
 │   └── e2e/            Playwright end-to-end tests
+├── docs/screenshots/   the pictures in this README
 ├── replica/            design docs: architecture, data model, build plan
 ├── .claude/skills/     project skills for Claude Code
 └── index.html          the first prototype, a single HTML page
