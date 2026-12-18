@@ -1,0 +1,12 @@
+# Private, never committed
+ke-hoach-12-thang.md
+session-export-*.zip
+.playwright-mcp/
+
+# Tools and editors
+node_modules/
+.expo/
+.DS_Store
+
+# Screenshots of other apps: reference only, never published
+replica/screens/

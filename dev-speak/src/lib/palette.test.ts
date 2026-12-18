@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { ACTIVITIES, contrast, DARK, LIGHT, type ActivityColors, type ColorName, type Colors } from './palette.ts';
+
+const TEXT_MIN = 4.5;
+
+/** Text colour first, background second. Every pair the spec uses for words. */
+const TEXT_PAIRS: [ColorName, ColorName][] = [
+  ['text', 'bg'], ['text', 'card'], ['text', 'tint'], ['text', 'goodBg'], ['text', 'badBg'],
+  ['muted', 'bg'], ['muted', 'card'],
+  ['primaryText', 'bg'], ['primaryText', 'card'],
+  ['onPrimary', 'primary'], ['onTint', 'tint'], ['onAccent', 'accent'],
+  ['good', 'goodBg'], ['good', 'card'], ['onGood', 'good'],
+  ['bad', 'badBg'], ['bad', 'card'], ['onBad', 'bad'],
+];
+
+const THEMES: { name: 'light' | 'dark'; colors: Colors }[] = [
+  { name: 'light', colors: LIGHT },
+  { name: 'dark', colors: DARK },
+];
+
+const lowTextPairs = (colors: Colors): string[] =>
+  TEXT_PAIRS.filter(([fg, bg]) => contrast(colors[fg], colors[bg]) < TEXT_MIN).map(([fg, bg]) => `${fg} on ${bg}`);
+
+const activityPairs = (colors: Colors, id: string, activity: ActivityColors): [string, number][] => [
+  [`${id} onFill on fill`, contrast(activity.onFill, activity.fill)],
+  [`${id} text on bg`, contrast(activity.text, colors.bg)],
+  [`${id} text on card`, contrast(activity.text, colors.card)],
+];
+
+const lowActivityPairs = (colors: Colors, name: 'light' | 'dark'): string[] =>
+  Object.entries(ACTIVITIES[name])
+    .flatMap(([id, activity]) => activityPairs(colors, id, activity))
+    .filter(([, value]) => value < TEXT_MIN)
+    .map(([label]) => label);
+
+describe('contrast', () => {
+  it('a_colour_against_itself_is_1', () => {
+    assert.equal(contrast('#6A48D7', '#6A48D7'), 1);
+  });
+
+  it('black_against_white_is_21', () => {
+    assert.equal(Math.round(contrast('#000000', '#FFFFFF')), 21);
+  });
+});
+
+THEMES.forEach(({ name, colors }) => {
+  describe(`given the ${name} theme`, () => {
+    it('every_text_pair_is_readable', () => {
+      assert.deepEqual(lowTextPairs(colors), []);
+    });
+
+    it('every_activity_colour_is_readable', () => {
+      assert.deepEqual(lowActivityPairs(colors, name), []);
+    });
+  });
+});

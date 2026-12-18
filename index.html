@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevEnglish — Tiếng Anh cho Software Engineer</title>
+<meta name="claude:search" content="An interactive English-learning app for software engineers, with Vietnamese translations. It teaches real workplace phrases grouped by topic (daily standup, code review, pull requests, debugging, architecture, meetings, interviews, DevOps) through flashcards, a browsable vocabulary list, and a multiple-choice quiz. Progress and streaks are saved in the browser. Like Anki or Quizlet but focused on software engineering English.">
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#121a33; --card:#171f3a; --card2:#1d2748;
+    --ink:#e8ecf7; --muted:#95a0c0; --line:#283357;
+    --accent:#5b8cff; --accent2:#7c5cff; --good:#38d39f; --bad:#ff6b7a; --warn:#ffcb5b;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2550 0%, transparent 60%),
+               radial-gradient(900px 500px at -10% 10%, #241a4d 0%, transparent 55%),
+               var(--bg);
+    color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:18px 16px 110px}
+  header.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:var(--shadow);color:#fff}
+  .brand h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .streak{margin-left:auto;background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:12px;
+    font-size:13px;display:flex;align-items:center;gap:7px}
+  .streak b{color:var(--warn)}
+
+  /* tabs */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,14,28,.9);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center}
+  nav.tabs .inner{display:flex;gap:4px;max-width:900px;width:100%;padding:8px 10px}
+  .tab{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 6px;border-radius:12px;
+    font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
+  .tab .ic{font-size:19px;line-height:1}
+  .tab.active{color:var(--ink);background:linear-gradient(135deg,rgba(91,140,255,.22),rgba(124,92,255,.22));}
+  .tab.active .ic{filter:drop-shadow(0 0 8px rgba(91,140,255,.5))}
+
+  section{display:none;animation:fade .25s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow)}
+  h2.sec{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:4px 0 12px}
+
+  /* ===== Flashcard ===== */
+  .fc-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .pill{background:var(--card);border:1px solid var(--line);padding:6px 11px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+  .pill b{color:var(--ink)}
+  .select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+  .flash{perspective:1600px;margin:6px 0 14px}
+  .flash-inner{position:relative;width:100%;min-height:300px;transition:transform .55s cubic-bezier(.2,.7,.2,1);
+    transform-style:preserve-3d;cursor:pointer}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:26px 22px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:var(--shadow)}
+  .face.back{transform:rotateY(180deg);background:linear-gradient(180deg,#15233f,#172a4a)}
+  .cat-tag{font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px}
+  .term{font-size:30px;font-weight:800;line-height:1.2}
+  .ipa{color:var(--muted);font-size:14px;margin-top:8px}
+  .hint{color:var(--muted);font-size:13px;margin-top:18px}
+  .vi{font-size:24px;font-weight:800;color:var(--good)}
+  .ex{margin-top:16px;font-size:15px;line-height:1.5;color:var(--ink);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-width:520px}
+  .ex .en{font-style:italic}
+  .ex .tr{color:var(--muted);font-size:13.5px;margin-top:6px}
+  .speak{margin-top:16px}
+  .btn{border:0;cursor:pointer;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+  .btn.good{background:linear-gradient(135deg,#2bbf8c,#3ad6a0)}
+  .btn.bad{background:linear-gradient(135deg,#ff5f6d,#ff8a5b)}
+  .btn.sm{padding:9px 13px;font-size:13px}
+  .icon-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center}
+  .fc-actions{display:flex;gap:10px;justify-content:center}
+  .fc-actions .btn{flex:1;max-width:220px}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+
+  /* ===== Browse ===== */
+  .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .catbtn{text-align:left;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2));
+    border-radius:14px;padding:13px;cursor:pointer;color:var(--ink);transition:.15s}
+  .catbtn:hover{border-color:var(--accent)}
+  .catbtn .emoji{font-size:22px}
+  .catbtn .nm{font-weight:700;font-size:14px;margin-top:6px}
+  .catbtn .ct{font-size:12px;color:var(--muted);margin-top:3px}
+  .catbtn.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .search{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;color:var(--ink);font-size:14px;margin-bottom:14px}
+  .term-row{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);
+    border-radius:14px;background:linear-gradient(180deg,var(--card),var(--card2));margin-bottom:10px}
+  .term-row .main{flex:1;min-width:0}
+  .term-row .en-term{font-weight:800;font-size:16px}
+  .term-row .vi-term{color:var(--good);font-size:14px;margin-top:3px;font-weight:600}
+  .term-row .ex2{color:var(--muted);font-size:13px;margin-top:7px;font-style:italic;line-height:1.45}
+  .term-row .right{display:flex;flex-direction:column;gap:7px;align-items:center}
+  .chk{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+    cursor:pointer;display:grid;place-items:center;font-size:15px;color:var(--muted)}
+  .chk.on{background:linear-gradient(135deg,var(--good),#2bbf8c);color:#fff;border-color:transparent}
+  .mini-speak{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+    cursor:pointer;color:var(--ink);font-size:14px}
+
+  /* ===== Quiz ===== */
+  .quiz-card{padding:22px 20px}
+  .q-count{color:var(--muted);font-size:13px;margin-bottom:6px}
+  .q-prompt-label{color:var(--muted);font-size:13px}
+  .q-term{font-size:26px;font-weight:800;margin:6px 0 4px;text-align:center}
+  .q-cat{text-align:center;color:var(--accent);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:18px}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);border-radius:13px;padding:14px 16px;font-size:15px;cursor:pointer;margin-bottom:10px;transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:linear-gradient(135deg,rgba(56,211,159,.25),rgba(43,191,140,.18));border-color:var(--good)}
+  .opt.wrong{background:linear-gradient(135deg,rgba(255,107,122,.22),rgba(255,138,91,.15));border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .progress{height:8px;border-radius:999px;background:var(--card);overflow:hidden;margin-bottom:16px;border:1px solid var(--line)}
+  .progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .3s}
+  .quiz-result{text-align:center;padding:30px 20px}
+  .score-big{font-size:52px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--good));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ===== Progress ===== */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+  .stat{padding:16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),var(--card2))}
+  .stat .n{font-size:30px;font-weight:900}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .bar{margin:10px 0 2px}
+  .bar .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .bar .track{height:9px;background:var(--card);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .bar .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--good))}
+  .danger-link{color:var(--bad);background:none;border:0;cursor:pointer;font-size:13px;text-decoration:underline;margin-top:8px}
+  .empty{color:var(--muted);text-align:center;padding:26px;font-size:14px}
+  @media(max-width:520px){
+    .term{font-size:25px}.q-term{font-size:22px}.stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">&lt;/&gt;</div>
+    <div class="brand">
+      <h1>DevEnglish</h1>
+      <p>Tiếng Anh thực chiến cho Software Engineer</p>
+    </div>
+    <div class="streak">🔥 <b id="streakNum">0</b> ngày</div>
+  </header>
+
+  <!-- ====== FLASHCARD ====== -->
+  <section id="learn" class="on">
+    <h2 class="sec">Flashcard · Học từ</h2>
+    <div class="fc-meta">
+      <select id="fcCat" class="select"></select>
+      <span class="pill">Thẻ <b id="fcPos">1</b>/<b id="fcTotal">0</b></span>
+      <span class="pill">Đã thuộc <b id="fcKnown">0</b></span>
+    </div>
+
+    <div class="flash" id="flash">
+      <div class="flash-inner" id="flashInner">
+        <div class="face front">
+          <div class="cat-tag" id="fFrontCat">—</div>
+          <div class="term" id="fTerm">—</div>
+          <div class="ipa" id="fIpa"></div>
+          <button class="icon-btn speak" id="fSpeak" title="Phát âm">🔊</button>
+          <div class="hint">Chạm để lật thẻ 👆</div>
+        </div>
+        <div class="face back">
+          <div class="cat-tag" id="fBackCat">—</div>
+          <div class="vi" id="fVi">—</div>
+          <div class="ex">
+            <div class="en" id="fExEn"></div>
+            <div class="tr" id="fExTr"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn bad" id="fDont">😕 Chưa thuộc</button>
+      <button class="btn good" id="fKnow">✅ Đã thuộc</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn ghost sm" id="fPrev">← Trước</button>
+      <button class="btn ghost sm" id="fShuffle">🔀 Trộn thẻ</button>
+      <button class="btn ghost sm" id="fNext">Sau →</button>
+    </div>
+  </section>
+
+  <!-- ====== BROWSE ====== -->
+  <section id="browse">
+    <h2 class="sec">Từ vựng theo chủ đề</h2>
+    <div class="catgrid" id="catGrid"></div>
+    <input class="search" id="search" placeholder="🔍 Tìm từ, nghĩa, hoặc ví dụ...">
+    <div id="termList"></div>
+  </section>
+
+  <!-- ====== QUIZ ====== -->
+  <section id="quiz">
+    <h2 class="sec">Quiz · Kiểm tra</h2>
+    <div id="quizStart" class="card quiz-card">
+      <p style="margin-top:0;color:var(--muted)">Chọn 10 câu ngẫu nhiên. Nhìn cụm từ tiếng Anh, chọn nghĩa tiếng Việt đúng.</p>
+      <select id="quizCat" class="select" style="margin-bottom:14px;width:100%"></select>
+      <button class="btn" id="quizStartBtn" style="width:100%">Bắt đầu Quiz 🚀</button>
+    </div>
+
+    <div id="quizPlay" style="display:none">
+      <div class="progress"><span id="quizBar"></span></div>
+      <div class="card quiz-card">
+        <div class="q-count">Câu <b id="qNum">1</b>/<b id="qTot">10</b> · Điểm: <b id="qScore">0</b></div>
+        <div class="q-cat" id="qCat"></div>
+        <div class="q-prompt-label" style="text-align:center">Cụm từ này nghĩa là gì?</div>
+        <div class="q-term" id="qTerm">—</div>
+        <div id="qOpts"></div>
+      </div>
+    </div>
+
+    <div id="quizDone" class="card quiz-result" style="display:none">
+      <div class="score-big"><span id="finalScore">0</span>/10</div>
+      <p id="finalMsg" style="font-size:16px;font-weight:700"></p>
+      <button class="btn" id="quizAgain" style="margin-top:8px">Làm lại 🔁</button>
+    </div>
+  </section>
+
+  <!-- ====== PROGRESS ====== -->
+  <section id="progress">
+    <h2 class="sec">Tiến độ của bạn</h2>
+    <div class="stats">
+      <div class="stat"><div class="n" id="pKnown" style="color:var(--good)">0</div><div class="l">Từ đã thuộc</div></div>
+      <div class="stat"><div class="n" id="pTotal" style="color:var(--accent)">0</div><div class="l">Tổng số từ</div></div>
+      <div class="stat"><div class="n" id="pStreak" style="color:var(--warn)">0</div><div class="l">Chuỗi ngày (streak)</div></div>
+      <div class="stat"><div class="n" id="pQuiz" style="color:var(--accent2)">0</div><div class="l">Quiz đã làm</div></div>
+    </div>
+    <div class="card" style="padding:16px">
+      <h2 class="sec" style="margin-top:0">Tiến độ theo chủ đề</h2>
+      <div id="catProgress"></div>
+    </div>
+    <div style="text-align:center">
+      <button class="danger-link" id="resetBtn">Đặt lại toàn bộ tiến độ</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <div class="inner">
+    <button class="tab active" data-sec="learn"><span class="ic">🎴</span>Flashcard</button>
+    <button class="tab" data-sec="browse"><span class="ic">📚</span>Từ vựng</button>
+    <button class="tab" data-sec="quiz"><span class="ic">🧩</span>Quiz</button>
+    <button class="tab" data-sec="progress"><span class="ic">📈</span>Tiến độ</button>
+  </div>
+</nav>
+
+<script>
+/* ================= DATA ================= */
+const CATS = [
+  {id:"standup", name:"Daily Standup", emoji:"☀️"},
+  {id:"review",  name:"Code Review",   emoji:"🔍"},
+  {id:"pr",      name:"Pull Request",  emoji:"🔀"},
+  {id:"debug",   name:"Debugging",     emoji:"🐛"},
+  {id:"arch",    name:"Kiến trúc & Thiết kế", emoji:"🏗️"},
+  {id:"meeting", name:"Họp & Giao tiếp", emoji:"💬"},
+  {id:"interview",name:"Phỏng vấn",     emoji:"🎤"},
+  {id:"devops",  name:"Deploy & DevOps", emoji:"🚀"},
+];
+const DATA = [
+  // standup
+  {c:"standup",t:"blocker",ipa:"/ˈblɒkə/",vi:"vấn đề cản trở, khiến bạn không làm tiếp được",en:"I have a blocker — the API keys aren't working.",tr:"Tôi gặp một blocker — API key không hoạt động."},
+  {c:"standup",t:"I'll pick this up",ipa:"",vi:"tôi sẽ nhận/làm việc này",en:"I'll pick this up after the standup.",tr:"Tôi sẽ nhận việc này sau buổi standup."},
+  {c:"standup",t:"spin up",ipa:"",vi:"khởi tạo nhanh (server, môi trường)",en:"Let's spin up a staging environment to test it.",tr:"Hãy dựng nhanh môi trường staging để test."},
+  {c:"standup",t:"sync up",ipa:"",vi:"trao đổi nhanh, họp ngắn để cập nhật",en:"Let's sync up after lunch on the design.",tr:"Trao đổi nhanh về thiết kế sau giờ trưa nhé."},
+  {c:"standup",t:"on the same page",ipa:"",vi:"hiểu nhau, cùng chung quan điểm",en:"I just want to make sure we're on the same page.",tr:"Tôi chỉ muốn chắc rằng chúng ta hiểu nhau."},
+  {c:"standup",t:"circle back",ipa:"",vi:"quay lại bàn vấn đề đó sau",en:"Let's circle back on this tomorrow.",tr:"Mai mình quay lại chuyện này nhé."},
+  {c:"standup",t:"low-hanging fruit",ipa:"",vi:"việc dễ làm nhưng hiệu quả cao, nên làm trước",en:"Let's start with the low-hanging fruit.",tr:"Mình bắt đầu từ mấy việc dễ ăn trước."},
+  {c:"standup",t:"bandwidth",ipa:"/ˈbændwɪdθ/",vi:"khả năng/thời gian để nhận thêm việc",en:"I don't have the bandwidth for this today.",tr:"Hôm nay tôi không đủ thời gian cho việc này."},
+  // review
+  {c:"review",t:"nit / nitpick",ipa:"",vi:"góp ý nhỏ nhặt, không quan trọng lắm",en:"Nit: can you rename this variable to be clearer?",tr:"Góp ý nhỏ: đổi tên biến này cho rõ hơn được không?"},
+  {c:"review",t:"LGTM",ipa:"",vi:"'Looks Good To Me' — nhìn ổn rồi, duyệt",en:"LGTM, feel free to merge once CI passes.",tr:"Ổn rồi, CI xanh thì cứ merge."},
+  {c:"review",t:"edge case",ipa:"",vi:"trường hợp biên, hiếm gặp nhưng dễ gây lỗi",en:"What happens in the edge case where the list is empty?",tr:"Trường hợp biên khi danh sách rỗng thì sao?"},
+  {c:"review",t:"refactor",ipa:"/ˌriːˈfæktə/",vi:"tái cấu trúc code mà không đổi hành vi",en:"We should refactor this function; it's doing too much.",tr:"Nên refactor hàm này, nó làm quá nhiều thứ."},
+  {c:"review",t:"boilerplate",ipa:"/ˈbɔɪləpleɪt/",vi:"code khuôn mẫu, lặp đi lặp lại",en:"There's a lot of boilerplate we could extract.",tr:"Có nhiều code lặp lại mình có thể tách ra."},
+  {c:"review",t:"out of scope",ipa:"",vi:"ngoài phạm vi của task/PR này",en:"That's a good idea but out of scope for this PR.",tr:"Ý hay đấy nhưng ngoài phạm vi PR này."},
+  {c:"review",t:"follow-up",ipa:"",vi:"việc xử lý tiếp theo sau, tách riêng",en:"Let's handle that in a follow-up PR.",tr:"Để xử lý việc đó trong một PR sau."},
+  {c:"review",t:"readability",ipa:"",vi:"tính dễ đọc, dễ hiểu của code",en:"Splitting this improves readability a lot.",tr:"Tách ra thế này code dễ đọc hơn nhiều."},
+  // pr
+  {c:"pr",t:"open a PR",ipa:"",vi:"tạo một pull request",en:"I've opened a PR for the login fix.",tr:"Tôi đã tạo PR cho phần sửa lỗi đăng nhập."},
+  {c:"pr",t:"merge conflict",ipa:"",vi:"xung đột khi gộp code từ hai nhánh",en:"I'm resolving a merge conflict in the config file.",tr:"Tôi đang xử lý xung đột gộp ở file config."},
+  {c:"pr",t:"rebase",ipa:"/ˌriːˈbeɪs/",vi:"dời nhánh lên trên commit mới nhất của nhánh gốc",en:"Can you rebase onto main before I review?",tr:"Bạn rebase lên main trước khi tôi review nhé?"},
+  {c:"pr",t:"squash commits",ipa:"",vi:"gộp nhiều commit thành một",en:"Please squash your commits before merging.",tr:"Gộp các commit lại trước khi merge nhé."},
+  {c:"pr",t:"ship it",ipa:"",vi:"xong rồi, cho lên/release thôi",en:"Tests are green — ship it!",tr:"Test xanh hết rồi — triển khai thôi!"},
+  {c:"pr",t:"breaking change",ipa:"",vi:"thay đổi làm hỏng tính tương thích",en:"Heads-up: this is a breaking change for the API.",tr:"Lưu ý: đây là thay đổi phá vỡ tương thích API."},
+  {c:"pr",t:"backward compatible",ipa:"",vi:"vẫn tương thích với phiên bản/code cũ",en:"Good news, the new version is backward compatible.",tr:"Tin tốt: bản mới vẫn tương thích ngược."},
+  {c:"pr",t:"revert",ipa:"/rɪˈvɜːt/",vi:"hoàn tác thay đổi, quay về bản trước",en:"We had to revert the commit; it broke production.",tr:"Phải revert commit đó vì nó làm hỏng production."},
+  // debug
+  {c:"debug",t:"reproduce the bug",ipa:"",vi:"tái hiện lại lỗi",en:"I can't reproduce the bug on my machine.",tr:"Tôi không tái hiện được lỗi trên máy mình."},
+  {c:"debug",t:"root cause",ipa:"",vi:"nguyên nhân gốc rễ của vấn đề",en:"We found the root cause: a null pointer.",tr:"Đã tìm ra nguyên nhân gốc: một con trỏ null."},
+  {c:"debug",t:"workaround",ipa:"/ˈwɜːkəraʊnd/",vi:"giải pháp tạm thời, chữa cháy",en:"For now there's a workaround, but we need a real fix.",tr:"Tạm thời có cách chữa cháy, nhưng cần sửa triệt để."},
+  {c:"debug",t:"flaky test",ipa:"",vi:"test lúc pass lúc fail không ổn định",en:"This flaky test keeps blocking the pipeline.",tr:"Cái test chập chờn này cứ chặn pipeline hoài."},
+  {c:"debug",t:"stack trace",ipa:"",vi:"dấu vết lỗi, chuỗi lời gọi khi crash",en:"Can you paste the full stack trace?",tr:"Bạn dán toàn bộ stack trace được không?"},
+  {c:"debug",t:"narrow it down",ipa:"",vi:"khoanh vùng, thu hẹp phạm vi vấn đề",en:"Let's narrow it down by disabling features one by one.",tr:"Khoanh vùng bằng cách tắt từng tính năng một."},
+  {c:"debug",t:"regression",ipa:"/rɪˈɡreʃn/",vi:"lỗi tái phát ở chức năng từng chạy đúng",en:"This looks like a regression from last release.",tr:"Cái này giống lỗi tái phát từ bản phát hành trước."},
+  {c:"debug",t:"it works on my machine",ipa:"",vi:"'máy tôi chạy ổn mà' — câu đùa kinh điển khi lỗi chỉ xảy ra ở nơi khác",en:"It works on my machine… but fails in CI.",tr:"Máy tôi chạy ổn… nhưng lại fail trên CI."},
+  // arch
+  {c:"arch",t:"trade-off",ipa:"/ˈtreɪd ɒf/",vi:"sự đánh đổi giữa các lựa chọn",en:"Every design has trade-offs; speed vs. memory here.",tr:"Thiết kế nào cũng có đánh đổi; ở đây là tốc độ và bộ nhớ."},
+  {c:"arch",t:"scalable",ipa:"/ˈskeɪləbl/",vi:"có khả năng mở rộng khi tải tăng",en:"We need a scalable solution for millions of users.",tr:"Cần một giải pháp mở rộng được cho hàng triệu người dùng."},
+  {c:"arch",t:"bottleneck",ipa:"/ˈbɒtlnek/",vi:"điểm nghẽn làm chậm toàn hệ thống",en:"The database is the bottleneck under heavy load.",tr:"Database là điểm nghẽn khi tải nặng."},
+  {c:"arch",t:"over-engineer",ipa:"",vi:"làm phức tạp quá mức cần thiết",en:"Let's not over-engineer this; keep it simple.",tr:"Đừng làm quá phức tạp; giữ cho đơn giản thôi."},
+  {c:"arch",t:"technical debt",ipa:"",vi:"nợ kỹ thuật — code tạm bợ phải trả giá sau",en:"We're accruing technical debt by skipping tests.",tr:"Bỏ qua test là đang tích nợ kỹ thuật đấy."},
+  {c:"arch",t:"single source of truth",ipa:"",vi:"nguồn dữ liệu chuẩn, duy nhất để tham chiếu",en:"This config should be the single source of truth.",tr:"File config này nên là nguồn chuẩn duy nhất."},
+  {c:"arch",t:"decouple",ipa:"/diːˈkʌpl/",vi:"tách rời sự phụ thuộc giữa các thành phần",en:"We should decouple the UI from the data layer.",tr:"Nên tách rời phần UI khỏi tầng dữ liệu."},
+  {c:"arch",t:"under the hood",ipa:"",vi:"bên trong, cơ chế hoạt động ngầm",en:"Under the hood, it uses a hash map.",tr:"Bên dưới, nó dùng một hash map."},
+  // meeting
+  {c:"meeting",t:"let's take it offline",ipa:"",vi:"để bàn riêng sau, không bàn ở cuộc họp này",en:"Good point — let's take it offline after the call.",tr:"Ý hay — để bàn riêng sau cuộc gọi nhé."},
+  {c:"meeting",t:"action item",ipa:"",vi:"việc cụ thể cần làm, giao sau cuộc họp",en:"Let's list the action items before we wrap up.",tr:"Liệt kê các việc cần làm trước khi kết thúc nhé."},
+  {c:"meeting",t:"touch base",ipa:"",vi:"liên hệ/trao đổi nhanh để cập nhật",en:"Let's touch base next week on progress.",tr:"Tuần sau trao đổi nhanh về tiến độ nhé."},
+  {c:"meeting",t:"loop someone in",ipa:"",vi:"thêm ai đó vào cuộc trao đổi",en:"Let me loop in the design team on this.",tr:"Để tôi kéo team design vào vụ này."},
+  {c:"meeting",t:"give a heads-up",ipa:"",vi:"báo trước cho ai đó biết",en:"Just giving you a heads-up: the deploy is at 5pm.",tr:"Báo trước nhé: deploy lúc 5 giờ chiều."},
+  {c:"meeting",t:"align on",ipa:"",vi:"thống nhất với nhau về điều gì đó",en:"Can we align on the deadline first?",tr:"Mình thống nhất deadline trước được không?"},
+  {c:"meeting",t:"deep dive",ipa:"",vi:"đi sâu phân tích chi tiết",en:"Let's schedule a deep dive into the architecture.",tr:"Lên lịch một buổi đi sâu vào kiến trúc nhé."},
+  {c:"meeting",t:"quick win",ipa:"",vi:"thành quả nhanh, dễ đạt",en:"Caching here would be a quick win.",tr:"Thêm cache ở đây là một thắng lợi nhanh."},
+  // interview
+  {c:"interview",t:"walk me through",ipa:"",vi:"giải thích từng bước cho tôi nghe",en:"Walk me through your approach to this problem.",tr:"Hãy giải thích từng bước cách bạn giải bài này."},
+  {c:"interview",t:"think out loud",ipa:"",vi:"nói to suy nghĩ của bạn ra",en:"Feel free to think out loud as you code.",tr:"Cứ nói ra suy nghĩ trong lúc bạn code nhé."},
+  {c:"interview",t:"time complexity",ipa:"",vi:"độ phức tạp thời gian của thuật toán",en:"What's the time complexity of your solution?",tr:"Độ phức tạp thời gian của lời giải là bao nhiêu?"},
+  {c:"interview",t:"break down the problem",ipa:"",vi:"chia nhỏ bài toán thành các phần",en:"First, let me break down the problem.",tr:"Đầu tiên, để tôi chia nhỏ bài toán ra."},
+  {c:"interview",t:"corner case",ipa:"",vi:"trường hợp đặc biệt, hiếm gặp",en:"I'd also handle the corner case of negative input.",tr:"Tôi cũng sẽ xử lý trường hợp đầu vào âm."},
+  {c:"interview",t:"optimize",ipa:"/ˈɒptɪmaɪz/",vi:"tối ưu cho nhanh/nhẹ hơn",en:"Can you optimize this from O(n²) to O(n)?",tr:"Bạn tối ưu từ O(n²) xuống O(n) được không?"},
+  {c:"interview",t:"my strengths are",ipa:"",vi:"điểm mạnh của tôi là...",en:"My strengths are problem-solving and clean code.",tr:"Điểm mạnh của tôi là giải quyết vấn đề và viết code sạch."},
+  {c:"interview",t:"trade-offs of your approach",ipa:"",vi:"ưu nhược điểm của cách làm của bạn",en:"What are the trade-offs of your approach?",tr:"Cách làm của bạn có những đánh đổi gì?"},
+  // devops
+  {c:"devops",t:"roll out",ipa:"",vi:"triển khai dần ra người dùng",en:"We'll roll out the feature to 10% of users first.",tr:"Sẽ triển khai tính năng cho 10% người dùng trước."},
+  {c:"devops",t:"roll back",ipa:"",vi:"quay về phiên bản trước khi lỗi",en:"The release broke things, so we rolled back.",tr:"Bản phát hành gây lỗi nên đã quay về bản cũ."},
+  {c:"devops",t:"downtime",ipa:"/ˈdaʊntaɪm/",vi:"thời gian hệ thống ngừng hoạt động",en:"The migration needs 10 minutes of downtime.",tr:"Việc migrate cần 10 phút downtime."},
+  {c:"devops",t:"staging",ipa:"/ˈsteɪdʒɪŋ/",vi:"môi trường thử nghiệm giống production",en:"Please test it on staging before production.",tr:"Hãy test trên staging trước khi lên production."},
+  {c:"devops",t:"deploy to production",ipa:"",vi:"triển khai lên môi trường thật",en:"We deploy to production every Thursday.",tr:"Chúng tôi deploy lên production mỗi thứ Năm."},
+  {c:"devops",t:"hotfix",ipa:"/ˈhɒtfɪks/",vi:"bản vá khẩn cấp cho lỗi nghiêm trọng",en:"We pushed a hotfix for the payment bug.",tr:"Đã đẩy một hotfix cho lỗi thanh toán."},
+  {c:"devops",t:"canary release",ipa:"",vi:"phát hành thử cho một nhóm nhỏ trước",en:"Let's do a canary release to catch issues early.",tr:"Làm canary release để phát hiện lỗi sớm."},
+  {c:"devops",t:"monitoring",ipa:"/ˈmɒnɪtərɪŋ/",vi:"giám sát hệ thống qua số liệu, cảnh báo",en:"Set up monitoring so we get alerts on errors.",tr:"Thiết lập giám sát để nhận cảnh báo khi có lỗi."},
+];
+DATA.forEach((d,i)=>d.id="w"+i);
+
+/* ================= STATE ================= */
+const LS="devenglish_v1";
+let state={known:{},quizzes:0,lastDay:null,streak:0};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s)state=Object.assign(state,s);}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function catName(id){const c=CATS.find(c=>c.id===id);return c?c.name:id;}
+function catEmoji(id){const c=CATS.find(c=>c.id===id);return c?c.emoji:"";}
+
+/* streak */
+(function(){
+  const today=new Date().toISOString().slice(0,10);
+  if(state.lastDay!==today){
+    const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    state.streak=(state.lastDay===y)?(state.streak+1):1;
+    state.lastDay=today; save();
+  }
+})();
+
+/* ================= SPEAK ================= */
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/\s*\/.*$/,""));
+    u.lang="en-US"; u.rate=.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ================= TABS ================= */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll("section").forEach(x=>x.classList.remove("on"));
+    t.classList.add("active");
+    document.getElementById(t.dataset.sec).classList.add("on");
+    if(t.dataset.sec==="progress")renderProgress();
+  };
+});
+
+/* ================= FLASHCARD ================= */
+let fcDeck=[], fcIdx=0;
+const fcCatSel=document.getElementById("fcCat");
+fcCatSel.innerHTML='<option value="all">Tất cả chủ đề</option>'+CATS.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join("");
+function buildDeck(){
+  const c=fcCatSel.value;
+  fcDeck=DATA.filter(d=>c==="all"||d.c===c);
+  fcIdx=0; renderCard();
+}
+function renderCard(){
+  const total=fcDeck.length;
+  document.getElementById("fcTotal").textContent=total;
+  document.getElementById("fcPos").textContent=total?fcIdx+1:0;
+  document.getElementById("fcKnown").textContent=fcDeck.filter(d=>state.known[d.id]).length;
+  const flash=document.getElementById("flash"); flash.classList.remove("flipped");
+  if(!total){document.getElementById("fTerm").textContent="—";return;}
+  const d=fcDeck[fcIdx];
+  document.getElementById("fFrontCat").textContent=catEmoji(d.c)+" "+catName(d.c);
+  document.getElementById("fBackCat").textContent=catEmoji(d.c)+" "+catName(d.c);
+  document.getElementById("fTerm").textContent=d.t;
+  document.getElementById("fIpa").textContent=d.ipa||"";
+  document.getElementById("fVi").textContent=d.vi;
+  document.getElementById("fExEn").textContent="“"+d.en+"”";
+  document.getElementById("fExTr").textContent=d.tr;
+}
+document.getElementById("flashInner").onclick=()=>document.getElementById("flash").classList.toggle("flipped");
+document.getElementById("fSpeak").onclick=(e)=>{e.stopPropagation();speak(fcDeck[fcIdx].t);};
+document.getElementById("fNext").onclick=()=>{if(fcDeck.length){fcIdx=(fcIdx+1)%fcDeck.length;renderCard();}};
+document.getElementById("fPrev").onclick=()=>{if(fcDeck.length){fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length;renderCard();}};
+document.getElementById("fShuffle").onclick=()=>{for(let i=fcDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[fcDeck[i],fcDeck[j]]=[fcDeck[j],fcDeck[i]];}fcIdx=0;renderCard();};
+document.getElementById("fKnow").onclick=()=>{const d=fcDeck[fcIdx];if(d){state.known[d.id]=true;save();}document.getElementById("fNext").click();renderCard();};
+document.getElementById("fDont").onclick=()=>{const d=fcDeck[fcIdx];if(d){delete state.known[d.id];save();}document.getElementById("fNext").click();renderCard();};
+fcCatSel.onchange=buildDeck;
+buildDeck();
+
+/* ================= BROWSE ================= */
+let browseCat="all";
+const catGrid=document.getElementById("catGrid");
+function renderCatGrid(){
+  const all={id:"all",name:"Tất cả",emoji:"🌐"};
+  catGrid.innerHTML=[all,...CATS].map(c=>{
+    const n=c.id==="all"?DATA.length:DATA.filter(d=>d.c===c.id).length;
+    const k=c.id==="all"?Object.keys(state.known).length:DATA.filter(d=>d.c===c.id&&state.known[d.id]).length;
+    return `<button class="catbtn ${c.id===browseCat?'active':''}" data-c="${c.id}">
+      <div class="emoji">${c.emoji}</div><div class="nm">${c.name}</div>
+      <div class="ct">${k}/${n} đã thuộc</div></button>`;
+  }).join("");
+  catGrid.querySelectorAll(".catbtn").forEach(b=>b.onclick=()=>{browseCat=b.dataset.c;renderCatGrid();renderTerms();});
+}
+function renderTerms(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  let list=DATA.filter(d=>browseCat==="all"||d.c===browseCat);
+  if(q)list=list.filter(d=>(d.t+" "+d.vi+" "+d.en).toLowerCase().includes(q));
+  const el=document.getElementById("termList");
+  if(!list.length){el.innerHTML='<div class="empty">Không tìm thấy từ nào 🤷</div>';return;}
+  el.innerHTML=list.map(d=>`<div class="term-row">
+    <div class="main">
+      <div class="en-term">${d.t} ${d.ipa?`<span style="color:var(--muted);font-weight:400;font-size:13px">${d.ipa}</span>`:''}</div>
+      <div class="vi-term">${d.vi}</div>
+      <div class="ex2">“${d.en}” — ${d.tr}</div>
+    </div>
+    <div class="right">
+      <button class="chk ${state.known[d.id]?'on':''}" data-id="${d.id}" title="Đánh dấu đã thuộc">✓</button>
+      <button class="mini-speak" data-say="${d.t.replace(/"/g,'')}" title="Phát âm">🔊</button>
+    </div></div>`).join("");
+  el.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(state.known[id])delete state.known[id];else state.known[id]=true;save();b.classList.toggle("on");renderCatGrid();});
+  el.querySelectorAll(".mini-speak").forEach(b=>b.onclick=()=>speak(b.dataset.say));
+}
+document.getElementById("search").oninput=renderTerms;
+renderCatGrid();renderTerms();
+
+/* ================= QUIZ ================= */
+const quizCatSel=document.getElementById("quizCat");
+quizCatSel.innerHTML='<option value="all">Tất cả chủ đề</option>'+CATS.map(c=>`<option value="${c.id}">${c.emoji} ${c.name}</option>`).join("");
+let quiz=[], qi=0, qScore=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){
+  const c=quizCatSel.value;
+  const pool=DATA.filter(d=>c==="all"||d.c===c);
+  quiz=shuffle(pool).slice(0,Math.min(10,pool.length));
+  qi=0;qScore=0;
+  document.getElementById("quizStart").style.display="none";
+  document.getElementById("quizDone").style.display="none";
+  document.getElementById("quizPlay").style.display="block";
+  document.getElementById("qTot").textContent=quiz.length;
+  renderQ();
+}
+function renderQ(){
+  const d=quiz[qi];
+  document.getElementById("qNum").textContent=qi+1;
+  document.getElementById("qScore").textContent=qScore;
+  document.getElementById("qCat").textContent=catEmoji(d.c)+" "+catName(d.c);
+  document.getElementById("qTerm").textContent=d.t;
+  document.getElementById("quizBar").style.width=(qi/quiz.length*100)+"%";
+  const wrong=shuffle(DATA.filter(x=>x.id!==d.id)).slice(0,3).map(x=>x.vi);
+  const opts=shuffle([d.vi,...wrong]);
+  const box=document.getElementById("qOpts");
+  box.innerHTML=opts.map(o=>`<button class="opt">${o}</button>`).join("");
+  box.querySelectorAll(".opt").forEach(b=>{
+    b.onclick=()=>{
+      box.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===d.vi)x.classList.add("correct");});
+      if(b.textContent===d.vi){qScore++;}else{b.classList.add("wrong");}
+      document.getElementById("qScore").textContent=qScore;
+      speak(d.t);
+      setTimeout(()=>{qi++;if(qi<quiz.length)renderQ();else finishQuiz();},900);
+    };
+  });
+}
+function finishQuiz(){
+  document.getElementById("quizBar").style.width="100%";
+  document.getElementById("quizPlay").style.display="none";
+  document.getElementById("quizDone").style.display="block";
+  document.getElementById("finalScore").textContent=qScore;
+  const pct=qScore/quiz.length;
+  let msg=pct===1?"Xuất sắc! Native-level đấy 🏆":pct>=.7?"Tốt lắm, giữ phong độ nhé 💪":pct>=.4?"Khá ổn, luyện thêm chút nữa 📚":"Cố lên, xem lại flashcard nào 🔄";
+  document.getElementById("finalMsg").textContent=msg;
+  state.quizzes=(state.quizzes||0)+1;save();
+}
+document.getElementById("quizStartBtn").onclick=startQuiz;
+document.getElementById("quizAgain").onclick=()=>{
+  document.getElementById("quizDone").style.display="none";
+  document.getElementById("quizStart").style.display="block";
+};
+
+/* ================= PROGRESS ================= */
+function renderProgress(){
+  document.getElementById("pKnown").textContent=Object.keys(state.known).length;
+  document.getElementById("pTotal").textContent=DATA.length;
+  document.getElementById("pStreak").textContent=state.streak||0;
+  document.getElementById("pQuiz").textContent=state.quizzes||0;
+  const box=document.getElementById("catProgress");
+  box.innerHTML=CATS.map(c=>{
+    const items=DATA.filter(d=>d.c===c.id);
+    const known=items.filter(d=>state.known[d.id]).length;
+    const pct=items.length?Math.round(known/items.length*100):0;
+    return `<div class="bar"><div class="top"><span>${c.emoji} ${c.name}</span><span>${known}/${items.length}</span></div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+}
+document.getElementById("streakNum").textContent=state.streak||0;
+document.getElementById("resetBtn").onclick=()=>{
+  if(!confirmReset())return;
+};
+function confirmReset(){
+  // in-page confirm (alert/confirm blocked in sandbox)
+  const btn=document.getElementById("resetBtn");
+  if(btn.dataset.armed){
+    state={known:{},quizzes:0,lastDay:new Date().toISOString().slice(0,10),streak:state.streak};
+    save();renderProgress();renderCatGrid();renderTerms();renderCard();
+    document.getElementById("streakNum").textContent=state.streak||0;
+    btn.textContent="Đã đặt lại ✓";btn.dataset.armed="";
+    setTimeout(()=>btn.textContent="Đặt lại toàn bộ tiến độ",1500);
+    return false;
+  }
+  btn.dataset.armed="1";btn.textContent="Chạm lần nữa để xác nhận ⚠️";
+  setTimeout(()=>{if(btn.dataset.armed){btn.dataset.armed="";btn.textContent="Đặt lại toàn bộ tiến độ";}},3000);
+  return false;
+}
+renderProgress();
+</script>
+</body>
+</html>

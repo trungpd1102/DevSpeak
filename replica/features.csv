@@ -1,0 +1,40 @@
+feature,area,priority,original,clone,notes
+Tự xếp lịch ôn theo mức độ nhớ,spaced repetition,must,yes,yes,DevSpeak dùng FSRS
+Hàng chờ các thẻ đến hạn và nút bắt đầu ôn,spaced repetition,must,yes,yes,DevSpeak hiện số thẻ còn lại trong ngày
+Giới hạn số thẻ mỗi lượt ôn,spaced repetition,must,yes,no,MochiVocab cho chọn 10 đến 300; cần để hàng chờ không phình to
+Nhắc ôn trên PC,nhắc nhở,must,no,no,Bản web và Web Push; đợt 3
+Nhắc ôn trên Android,nhắc nhở,must,yes,no,Bản web ở đợt 3 và APK ở đợt 4; nguồn công khai
+Nhắc ôn trên iPhone,nhắc nhở,could,yes,no,Chưa cần; thiết kế đã để sẵn chỗ
+Mở bản web khi mất mạng,tài khoản,should,no,no,Đợt 3
+Tạm dừng một thẻ mà không xóa,quản lý thẻ,should,yes,no,MochiVocab gọi là ngủ đông
+Biểu đồ số thẻ theo mức nhớ,tiến bộ,should,yes,no,Với FSRS nên chia nhóm theo độ bền thay vì 5 cấp
+Lượt ôn siêu ngắn 5 thẻ,spaced repetition,should,yes,no,Hợp với ngày mệt
+Tự thêm nội dung muốn học,quản lý thẻ,must,yes,yes,DevSpeak có màn Thẻ của tôi; từ đợt 2 thẻ lưu trên máy chủ và đồng bộ
+Gợi ý câu khi thêm thẻ từ một từ,quản lý thẻ,must,yes,no,MochiVocab tự điền nghĩa và ví dụ khi gõ từ; DevSpeak nhờ Claude viết ba câu mới theo tiếng Anh lập trình viên kèm tiếng Việt; đợt 2
+Sửa thẻ đã thêm,quản lý thẻ,should,unknown,no,Đợt 2
+Chủ app cập nhật bộ thẻ chung không cần phát hành app,nội dung,should,no,no,Bộ thẻ có sẵn nằm trên máy chủ; đợt 2
+Nghe phát âm,học,must,yes,yes,Nguồn công khai với MochiVocab; DevSpeak có tốc độ thường và chậm
+Câu hỏi trắc nghiệm do app chấm,học,must,yes,no,Người dùng muốn có cả trắc nghiệm và nói; không ảnh hưởng lịch ôn
+Hỏi lại thẻ sai bằng dạng câu hỏi khác,học,should,yes,no,DevSpeak có hỏi lại nhưng cùng một dạng
+Màn hình tổng kết sau lượt ôn,học,should,yes,no,Số câu đúng và danh sách thẻ sai
+Tìm trong các thẻ đã lưu,quản lý thẻ,should,yes,no,
+Lọc thẻ theo mức nhớ,quản lý thẻ,could,yes,no,
+Chuỗi ngày học,thói quen,should,yes,yes,
+Bảo vệ chuỗi khi lỡ một ngày,thói quen,should,yes,no,MochiVocab cho giữ tối đa 10 lượt
+Lịch tháng các ngày đã học,thói quen,could,yes,no,DevSpeak đã lưu dữ liệu từng ngày
+Huy hiệu theo mốc,thói quen,could,yes,no,
+Giao diện tối,cài đặt,should,yes,yes,
+Đồng bộ nhiều thiết bị,tài khoản,must,yes,no,Người dùng yêu cầu; máy chủ riêng trên AWS trong mức miễn phí vĩnh viễn; đợt 2
+Đăng nhập bằng tên đăng nhập và mật khẩu,tài khoản,must,yes,no,MochiVocab dùng Google; Apple hoặc email; DevSpeak lưu mật khẩu dạng băm scrypt trong DynamoDB; đợt 2
+Đăng ký bằng mã mời,tài khoản,must,no,no,Chủ app tạo mã bằng lệnh; không có đăng ký tự do; đợt 2
+Đặt lại mật khẩu bằng mã do chủ app cấp,tài khoản,must,unknown,no,Không dùng email; chưa kiểm tra cách làm của MochiVocab; đợt 2
+Hồ sơ người dùng,tài khoản,must,yes,no,Tên hiển thị; mục tiêu học; ngôn ngữ giao diện; chỉ tiêu mỗi ngày; đợt 2
+Đổi mật khẩu và đăng xuất mọi thiết bị,tài khoản,should,unknown,no,Đợt 2
+Xóa tài khoản và toàn bộ dữ liệu,tài khoản,must,unknown,no,Cần mật khẩu để xác nhận; đợt 2
+Chuyển giao diện tiếng Việt và tiếng Anh,cài đặt,must,yes,no,MochiVocab cho chọn ngôn ngữ ở màn chào và cài đặt; nội dung thẻ vẫn bằng tiếng Việt; đợt 1
+Tra và lưu từ trên trình duyệt,tiện ích,could,yes,no,Tiện ích Chrome riêng; nguồn công khai
+Widget màn hình chính,tiện ích,could,yes,no,Nguồn công khai
+Khu vườn phần thưởng,thói quen,could,yes,no,Mới chỉ thấy nút
+Bảng xếp hạng theo tuần,cộng đồng,could,yes,skip,Cần nhiều người dùng mới có ý nghĩa
+Bảng tin cộng đồng,cộng đồng,could,yes,skip,Cần nhiều người dùng và người kiểm duyệt
+Khóa học theo sách giáo khoa và luyện thi,nội dung,could,yes,skip,Nội dung của họ và không hợp mục tiêu của DevSpeak
