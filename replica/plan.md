@@ -1,7 +1,7 @@
 # Kế hoạch làm app DevSpeak, từ đầu đến cuối
 
 Ngày: 2026-12-18. Dựa trên `architecture.md`. Bản tiếng Anh: `plan.en.md`.
-Trạng thái: đang làm M0 (2026-12-18). Mỗi bước có ô đánh dấu và cách kiểm tra để biết đã xong.
+Trạng thái: đã làm xong M0 và M1 (2026-12-18); M1 chờ một tuần dùng thật. Mỗi bước có ô đánh dấu và cách kiểm tra để biết đã xong.
 
 ## Khung
 
@@ -61,7 +61,7 @@ Khoảng 16 tuần với 10 giờ mỗi tuần, tới hết M4. Số tuần là 
 
 Mục tiêu: app trông giống bản vẽ và nói được hai thứ tiếng, chức năng không đổi.
 
-1. [x] **người dùng** Tạo kho git riêng cho `dev-speak/` (thư mục đang nằm trong kho git của cả ổ E). Thêm `.gitignore` cho `node_modules`, `.expo`, `.playwright-mcp`, các tệp export phiên và `ke-hoach-12-thang.md`. Xong 2026-12-18 (Claude chạy `git init`; chưa commit).
+1. [x] **người dùng** Tạo kho git riêng cho `dev-speak/` (thư mục đang nằm trong kho git của cả ổ E). Thêm `.gitignore` cho `node_modules`, `.expo`, `.playwright-mcp`, các tệp export phiên và `ke-hoach-12-thang.md`. Xong 2026-12-18 (Claude chạy `git init`; đã có commit đầu tiên).
 2. [~] Cài `@expo-google-fonts/baloo-2`, `@expo-google-fonts/nunito`, `react-native-svg`, `expo-localization`. Bỏ Be Vietnam Pro và JetBrains Mono. Cài xong 2026-12-18. Hai gói font cũ không còn được import nhưng vẫn nằm trong `package.json`: gỡ cần `npm uninstall`, người dùng tự chạy.
 3. [x] `lib/theme.ts`: bảng màu ở mục "Giao diện", sáng và tối, cộng bốn màu của bốn phần học. Kiểm tra: mọi cặp màu trong tài liệu có độ tương phản từ 4,5:1 (một script nhỏ, chạy một lần). Xong: màu ở `lib/palette.ts` (không có React, nên `palette.test.ts` kiểm tra mọi cặp màu mỗi lần chạy test), hook ở `lib/theme.ts`.
 4. [x] `components/ui.tsx`: nút đất nặn có cạnh dưới cứng và hiệu ứng bấm 120 ms, thẻ, nút tròn, bảng trượt lên, hành tinh (SVG). Tôn trọng chế độ giảm chuyển động. Xong; hành tinh ở `components/Planet.tsx`.
@@ -75,19 +75,19 @@ Xong khi: `npm test`, `npm run typecheck` xanh; app trên Chrome và trên đi�
 
 Mục tiêu: một lượt trộn trắc nghiệm và nói, có màn kết quả. Chỉ phần nói làm đổi lịch.
 
-1. [ ] `lib/quiz.ts`: `buildQuestion(card, kind, deck, seed)` cho `choose` và `listen`. Kiểm thử: 4 đáp án khác nhau, có đáp án đúng, cùng seed ra cùng câu hỏi, đáp án sai ưu tiên chủ đề khác.
-2. [ ] `lib/round.ts`: `buildRound`, `nextSteps`, `roundSummary`. Kiểm thử: thẻ đến hạn vào trước; thẻ mới không vượt `newPerDay`; thẻ mới được hỏi trắc nghiệm trước khi nói, cách nhau ít nhất 2 bước; Quên hoặc Khó thêm trắc nghiệm dạng khác rồi nói, tối đa 2 lần; kết quả trắc nghiệm không chạm `srs`.
-3. [ ] `progress.ts`: số `quiz` trong `DayLog`. Bản lưu cũ đọc lên có mặc định (kiểm thử bằng một bản lưu của app hiện nay).
-4. [ ] D01 Thẻ: "Bắt đầu 20 thẻ", "Chỉ 5 thẻ". Số thẻ mỗi lượt trong cài đặt (5, 10, 20, 50).
-5. [ ] D02 Lượt ôn: thanh tiến độ; bước trắc nghiệm; bước nói dùng lại màn nói hiện nay (micro, sóng âm theo mức micro, lật thẻ, mẫu có "Nghe chậm", tự chấm).
-6. [ ] D03 Bảng phản hồi: trượt lên, đúng hay sai kèm dấu tích hoặc dấu nhân, câu đầy đủ, ghi chú, nút nghe. "Tôi không nhớ" tính là sai.
-7. [ ] D04 Kết quả: số câu nhận ra, số câu nói được, thẻ cần nói lại. Thoát giữa chừng vẫn giữ thẻ đã chấm.
-8. [ ] D05 Cài đặt: số thẻ mỗi lượt, ngôn ngữ, ô giờ nhắc (chưa làm gì), xuất dữ liệu ra tệp.
-9. [ ] Chế độ chỉ trắc nghiệm: 10 câu, không đổi lịch, màn kết quả ghi số thẻ còn chờ nói.
+1. [x] `lib/quiz.ts`: `buildQuestion(card, kind, deck, seed)` cho `choose` và `listen`. Kiểm thử: 4 đáp án khác nhau, có đáp án đúng, cùng seed ra cùng câu hỏi, đáp án sai ưu tiên chủ đề khác. Xong; thứ tự lấy từ hàm băm theo seed, không dùng `Math.random`.
+2. [x] `lib/round.ts`: `buildRound`, `nextSteps`, `roundSummary`. Kiểm thử: thẻ đến hạn vào trước; thẻ mới không vượt `newPerDay`; thẻ mới được hỏi trắc nghiệm trước khi nói, cách nhau ít nhất 2 bước; Quên hoặc Khó thêm trắc nghiệm dạng khác rồi nói, tối đa 2 lần; kết quả trắc nghiệm không chạm `srs`. Xong; `round.ts` không đọc hay ghi `srs`, chỉ màn hình chấm bước nói.
+3. [x] `progress.ts`: số `quiz` trong `DayLog`. Bản lưu cũ đọc lên có mặc định (kiểm thử bằng một bản lưu của app hiện nay).
+4. [x] D01 Thẻ: "Bắt đầu 20 thẻ", "Chỉ 5 thẻ". Số thẻ mỗi lượt trong cài đặt (5, 10, 20, 50).
+5. [x] D02 Lượt ôn: thanh tiến độ; bước trắc nghiệm; bước nói dùng lại màn nói hiện nay (micro, sóng âm theo mức micro, lật thẻ, mẫu có "Nghe chậm", tự chấm).
+6. [x] D03 Bảng phản hồi: trượt lên, đúng hay sai kèm dấu tích hoặc dấu nhân, câu đầy đủ, ghi chú, nút nghe. "Tôi không nhớ" tính là sai.
+7. [x] D04 Kết quả: số câu nhận ra, số câu nói được, thẻ cần nói lại. Thoát giữa chừng vẫn giữ thẻ đã chấm.
+8. [x] D05 Cài đặt: số thẻ mỗi lượt, ngôn ngữ, ô giờ nhắc (chưa làm gì), xuất dữ liệu ra tệp. Xong; trên Android nút xuất mở bảng chia sẻ, trên web tải tệp xuống.
+9. [x] Chế độ chỉ trắc nghiệm: 10 câu, không đổi lịch, màn kết quả ghi số thẻ còn chờ nói.
 
 Xong khi: 20 thẻ đi hết một lượt trên điện thoại không lỗi; kiểm thử phủ mọi quy tắc ở "Quyết định chính"; người dùng đã học bằng nó một tuần và thấy độ dài lượt vừa.
 
-## M2 Máy chủ (4 tuần)
+Đã kiểm tra 2026-12-18 trên máy ảo Android: một lượt trộn, một lượt chỉ trắc nghiệm, học lại sau khi chấm Quên, màn kết quả, cài đặt, xuất dữ liệu, cả hai ngôn ngữ. Đã sửa: Hermes trong Expo Go không có `toSorted` và `findLast`, nên mã dùng bản sao bằng spread; sóng âm "Giọng tôi" nay nằm dưới nút. Còn lại: một lượt 20 thẻ trên điện thoại thật (bộ thẻ chỉ cho 8 thẻ mới mỗi ngày) và một tuần dùng thật. Máy chủ (4 tuần)
 
 Mục tiêu: đăng nhập trên PC và điện thoại, học ở máy nào cũng thấy cùng tiến độ.
 

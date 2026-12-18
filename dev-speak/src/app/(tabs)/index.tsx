@@ -2,9 +2,8 @@ import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Planet } from '../../components/Planet';
-import { Button, Card, Clay, Icon, layout, Notice, ProgressBar, Screen, Segments, T, type IconName } from '../../components/ui';
-import { formatDate, LANGS, useLang, useT, type Dict, type Lang } from '../../i18n';
-import { DICTS } from '../../i18n/lang';
+import { Button, Card, Clay, Icon, layout, Notice, ProgressBar, Screen, T, type IconName } from '../../components/ui';
+import { formatDate, useT, type Dict } from '../../i18n';
 import { dateKey, formatClock, weekOf } from '../../lib/dates';
 import { dayLog, isActive, streakDays, tasksFor, type DayMap, type Task, type TaskId } from '../../lib/progress';
 import { useStorageError, useStore } from '../../lib/store';
@@ -16,9 +15,6 @@ const TASK_LINKS: Record<TaskId, { icon: IconName; href: Href }> = {
   pairs: { icon: 'volume-2', href: '/listen?part=pairs' },
   speak: { icon: 'mic', href: '/speak' },
 };
-
-/** Each language is named in itself, so it can be found from either side. */
-const LANG_OPTIONS = LANGS.map((lang) => ({ value: lang, label: DICTS[lang].langName }));
 
 function taskCount(t: Dict, task: Task): string {
   if (task.id === 'cards') return t.today.left(task.total - task.done);
@@ -98,9 +94,8 @@ function TaskRow({ task }: { task: Task }) {
 }
 
 export default function TodayScreen() {
-  const { days, srs, deck, recordings, setLang } = useStore();
+  const { days, srs, deck, recordings } = useStore();
   const t = useT();
-  const lang = useLang();
   const hasStorageError = useStorageError();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => setNow(new Date()), []));
@@ -114,8 +109,11 @@ export default function TodayScreen() {
     <Screen>
       {hasStorageError ? <Notice>{t.common.storageError}</Notice> : null}
       <View style={layout.between}>
+        <T variant="small" tone="muted">{formatDate(t, now, { weekday: 'long', day: 'numeric', month: 'long' })}</T>
+        <Button label={t.settings.title} icon="settings" kind="quiet" accessibilityLabel={t.settings.open} onPress={() => router.push('/settings')} />
+      </View>
+      <View style={layout.between}>
         <View style={layout.grow}>
-          <T variant="small" tone="muted">{formatDate(t, now, { weekday: 'long', day: 'numeric', month: 'long' })}</T>
           <T variant="title">{headline(t, left, tasks.length)}</T>
           {streak > 1 ? <T variant="label" tone="primaryText">{t.today.streak(streak)}</T> : null}
         </View>
@@ -138,7 +136,6 @@ export default function TodayScreen() {
           <Button label={t.today.tiredButton} icon="mic" kind="outline" onPress={() => router.navigate('/speak')} />
         </View>
       ) : null}
-      <Segments<Lang> label={t.common.language} options={LANG_OPTIONS} value={lang} onChange={setLang} />
     </Screen>
   );
 }

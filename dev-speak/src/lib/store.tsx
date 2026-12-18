@@ -3,8 +3,8 @@ import { getLocales } from 'expo-localization';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DECK, type CardItem } from '../data/cards';
 import { isLang, startLang, type Lang } from '../i18n/lang';
-import { dateKey } from './dates';
-import { dayLog, type DayLog, type DayMap } from './progress';
+import { addPractice, type DayLog, type DayMap } from './progress';
+import { DEFAULT_ROUND_SIZE, ROUND_SIZES, type RoundSize } from './round';
 import type { SrsMap, StoredCard } from './srs';
 
 const STORAGE_KEY = 'devspeak.v1';
@@ -18,10 +18,15 @@ export type Recording = {
   targetSeconds: number;
 };
 
-/** Settings of this device only. They never sync. */
-export type DeviceSettings = { lang: Lang };
+/**
+ * Settings of this device. `roundSize` moves into the profile at first login (M2).
+ * `reminderAt` is 'HH:MM' or null for off; reminders arrive in M3.
+ */
+export type DeviceSettings = { lang: Lang; roundSize: RoundSize; reminderAt: string | null };
 
-type AppState = { srs: SrsMap; custom: CardItem[]; days: DayMap; recordings: Recording[]; settings: DeviceSettings };
+
+/** Everything the app keeps on this device; also the content of the export file. */
+export type AppState = { srs: SrsMap; custom: CardItem[]; days: DayMap; recordings: Recording[]; settings: DeviceSettings };
 
 /** Saves from before settings existed have none. */
 type SavedState = Omit<AppState, 'settings'> & { settings?: unknown };
@@ -34,12 +39,14 @@ type Store = AppState & {
   removeCard: (cardId: string) => void;
   addRecording: (recording: Recording) => void;
   removeRecording: (recordingId: string) => void;
-  setLang: (lang: Lang) => void;
+  updateSettings: (changes: Partial<DeviceSettings>) => void;
 };
 
 const deviceLang = (): Lang => startLang(getLocales().map(({ languageTag }) => languageTag));
 
-const emptyState = (): AppState => ({ srs: {}, custom: [], days: {}, recordings: [], settings: { lang: deviceLang() } });
+const defaultSettings = (): DeviceSettings => ({ lang: deviceLang(), roundSize: DEFAULT_ROUND_SIZE, reminderAt: null });
+
+const emptyState = (): AppState => ({ srs: {}, custom: [], days: {}, recordings: [], settings: defaultSettings() });
 
 const StoreContext = createContext<Store | null>(null);
 
@@ -53,13 +60,23 @@ const isSavedState = (value: unknown): value is SavedState =>
   Array.isArray(value.custom) &&
   Array.isArray(value.recordings);
 
-const savedLang = (settings: unknown): Lang | null =>
-  isRecord(settings) && isLang(settings.lang) ? settings.lang : null;
+const isRoundSize = (value: unknown): value is RoundSize => ROUND_SIZES.some((size) => size === value);
 
-const withSettings = (saved: SavedState): AppState => ({
-  ...saved,
-  settings: { lang: savedLang(saved.settings) ?? deviceLang() },
-});
+export const isReminderTime = (value: unknown): value is string =>
+  typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+/** Each setting is checked on its own, so one bad value does not reset the others. */
+function readSettings(saved: unknown): DeviceSettings {
+  const fallback = defaultSettings();
+  if (!isRecord(saved)) return fallback;
+  return {
+    lang: isLang(saved.lang) ? saved.lang : fallback.lang,
+    roundSize: isRoundSize(saved.roundSize) ? saved.roundSize : fallback.roundSize,
+    reminderAt: isReminderTime(saved.reminderAt) ? saved.reminderAt : null,
+  };
+}
+
+const withSettings = (saved: SavedState): AppState => ({ ...saved, settings: readSettings(saved.settings) });
 
 function parseState(raw: string): AppState | null {
   try {
@@ -83,16 +100,7 @@ async function loadState(): Promise<AppState> {
 }
 
 function withPractice(state: AppState, changes: Partial<DayLog>): AppState {
-  const now = new Date();
-  const log = dayLog(state.days, now);
-  const next: DayLog = {
-    cards: log.cards + (changes.cards ?? 0),
-    newCards: log.newCards + (changes.newCards ?? 0),
-    dictation: log.dictation + (changes.dictation ?? 0),
-    pairs: log.pairs + (changes.pairs ?? 0),
-    speakSec: log.speakSec + (changes.speakSec ?? 0),
-  };
-  return { ...state, days: { ...state.days, [dateKey(now)]: next } };
+  return { ...state, days: addPractice(state.days, new Date(), changes) };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -164,8 +172,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
-  const setLang = useCallback(
-    (lang: Lang) => update((current) => ({ ...current, settings: { ...current.settings, lang } })),
+  const updateSettings = useCallback(
+    (changes: Partial<DeviceSettings>) => update((current) => ({ ...current, settings: { ...current.settings, ...changes } })),
     [update],
   );
 
@@ -181,9 +189,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       removeCard,
       addRecording,
       removeRecording,
-      setLang,
+      updateSettings,
     };
-  }, [state, gradeCard, logPractice, addCard, removeCard, addRecording, removeRecording, setLang]);
+  }, [state, gradeCard, logPractice, addCard, removeCard, addRecording, removeRecording, updateSettings]);
 
   if (store === null) return null;
   return (

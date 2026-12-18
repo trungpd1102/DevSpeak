@@ -5,7 +5,7 @@ import { DECK } from '../data/cards.ts';
 import { addDays, dateKey, formatClock, intervalBetween, weekOf } from './dates.ts';
 import { diffWords } from './diff.ts';
 import { EMPTY_DAY, streakDays, tasksFor } from './progress.ts';
-import { gradeOptions, pickNext, type SrsMap, type StoredCard } from './srs.ts';
+import { gradeOptions, waitingCards, type SrsMap, type StoredCard } from './srs.ts';
 
 const NOW = new Date('2026-12-17T20:00:00');
 
@@ -51,19 +51,16 @@ test('a stored card survives JSON and its interval grows', () => {
   assert.ok(gaps[4] > gaps[2] && gaps[2] > gaps[0], gaps.join());
 });
 
-test('queue: due first, then new up to the limit, then learning cards, then done', () => {
+test('waiting: learning cards due soon wait now, known cards do not', () => {
   const deck = [{ id: 'a', topic: 'x' }, { id: 'b', topic: 'y' }];
-  assert.equal(pickNext(deck, {}, NOW, 1)?.id, 'a');
-  assert.equal(pickNext(deck, {}, NOW, 1, 'x')?.id, 'b');
-  assert.equal(pickNext(deck, {}, NOW, 0), null);
+  const ids = (srs: SrsMap, at: Date) => waitingCards(deck, srs, at).map((card) => card.id);
 
   const learning: SrsMap = { a: choose(undefined, Rating.Again, NOW) };
-  assert.equal(pickNext(deck, learning, NOW, 1)?.id, 'b');
-  assert.equal(pickNext(deck, learning, NOW, 0)?.id, 'a');
-  assert.equal(pickNext(deck, learning, addDays(NOW, 1), 1)?.id, 'a');
+  assert.deepEqual(ids(learning, NOW), ['a']);
+  assert.deepEqual(ids(learning, addDays(NOW, 1)), ['a']);
 
   const known: SrsMap = { a: choose(undefined, Rating.Easy, NOW) };
-  assert.equal(pickNext(deck, known, NOW, 0), null);
+  assert.deepEqual(ids(known, NOW), []);
 });
 
 test('today has work at first, and the card task is done when nothing is left', () => {

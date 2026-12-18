@@ -41,6 +41,8 @@ function AppStack() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="my-cards" options={{ title: t.myCards.title, headerBackTitle: t.myCards.back }} />
+      <Stack.Screen name="round" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen name="settings" options={{ title: t.settings.title }} />
     </Stack>
   );
 }

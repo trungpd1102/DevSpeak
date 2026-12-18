@@ -1,7 +1,8 @@
 import { addDays, dateKey } from './dates.ts';
 import { countFresh, countWaiting, type SrsMap } from './srs.ts';
 
-export type DayLog = { cards: number; newCards: number; dictation: number; pairs: number; speakSec: number };
+/** `quiz`: quiz questions answered. Saves from before quizzes existed have no such field. */
+export type DayLog = { cards: number; newCards: number; dictation: number; pairs: number; speakSec: number; quiz: number };
 export type DayMap = Record<string, DayLog | undefined>;
 export type TaskId = 'cards' | 'dictation' | 'pairs' | 'speak';
 export type Task = { id: TaskId; minutes: number; done: number; total: number; isDone: boolean };
@@ -12,12 +13,22 @@ export const PAIRS_TARGET = 10;
 export const SPEAK_TARGET_SEC = 120;
 const STREAK_WINDOW_DAYS = 366;
 
-export const EMPTY_DAY: DayLog = { cards: 0, newCards: 0, dictation: 0, pairs: 0, speakSec: 0 };
+export const EMPTY_DAY: DayLog = { cards: 0, newCards: 0, dictation: 0, pairs: 0, speakSec: 0, quiz: 0 };
 
-export const dayLog = (days: DayMap, date: Date): DayLog => days[dateKey(date)] ?? EMPTY_DAY;
+/** Fields missing from older saves read as 0. */
+export const dayLog = (days: DayMap, date: Date): DayLog => ({ ...EMPTY_DAY, ...days[dateKey(date)] });
 
 export const isActive = (log: DayLog): boolean =>
-  log.cards > 0 || log.dictation > 0 || log.pairs > 0 || log.speakSec > 0;
+  log.cards > 0 || log.dictation > 0 || log.pairs > 0 || log.speakSec > 0 || log.quiz > 0;
+
+const DAY_FIELDS: (keyof DayLog)[] = ['cards', 'newCards', 'dictation', 'pairs', 'speakSec', 'quiz'];
+
+/** Adds `changes` to the log of the calendar day of `now`. */
+export function addPractice(days: DayMap, now: Date, changes: Partial<DayLog>): DayMap {
+  const log = dayLog(days, now);
+  const next = Object.fromEntries(DAY_FIELDS.map((field) => [field, log[field] + (changes[field] ?? 0)]));
+  return { ...days, [dateKey(now)]: { ...EMPTY_DAY, ...next } };
+}
 
 export const newCardsLeft = (log: DayLog): number => Math.max(0, NEW_PER_DAY - log.newCards);
 

@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { Button, Card, Field, Notice, Screen, Segments, T } from '../components/ui';
+import { LANGS, useT, type Lang } from '../i18n';
+import { DICTS } from '../i18n/lang';
+import { dateKey } from '../lib/dates';
+import { exportData } from '../lib/exportData';
+import { ROUND_SIZES, type RoundSize } from '../lib/round';
+import { isReminderTime, useStore } from '../lib/store';
+
+/** Each language is named in itself, so it can be found from either side. */
+const LANG_OPTIONS = LANGS.map((lang) => ({ value: lang, label: DICTS[lang].langName }));
+const SIZE_OPTIONS = ROUND_SIZES.map((size) => ({ value: String(size), label: String(size) }));
+
+type ExportStatus = 'idle' | 'done' | 'failed';
+
+/** D05, device part. The profile, sync and account parts arrive with login in M2. */
+export default function SettingsScreen() {
+  const { srs, custom, days, recordings, settings, updateSettings } = useStore();
+  const t = useT();
+  const [reminder, setReminder] = useState(settings.reminderAt ?? '');
+  const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
+  const isReminderValid = reminder === '' || isReminderTime(reminder);
+
+  const changeReminder = (value: string) => {
+    const trimmed = value.trim();
+    setReminder(trimmed);
+    if (trimmed === '') updateSettings({ reminderAt: null });
+    if (isReminderTime(trimmed)) updateSettings({ reminderAt: trimmed });
+  };
+
+  const changeSize = (value: string) => {
+    const size = ROUND_SIZES.find((option) => String(option) === value);
+    if (size) updateSettings({ roundSize: size });
+  };
+
+  const saveExport = async () => {
+    const data = { app: 'DevSpeak', exportedAt: new Date().toISOString(), srs, custom, days, recordings, settings };
+    const status = await exportData(`devspeak-${dateKey()}.json`, JSON.stringify(data, null, 2)).then(
+      (): ExportStatus => 'done',
+      (): ExportStatus => 'failed',
+    );
+    setExportStatus(status);
+  };
+
+  return (
+    <Screen hasHeader>
+      <Card>
+        <T variant="label">{t.common.language}</T>
+        <Segments<Lang> label={t.common.language} options={LANG_OPTIONS} value={settings.lang} onChange={(lang) => updateSettings({ lang })} />
+        <T variant="label">{t.settings.roundSize}</T>
+        <Segments<string> label={t.settings.roundSize} options={SIZE_OPTIONS} value={String(settings.roundSize satisfies RoundSize)} onChange={changeSize} />
+      </Card>
+      <Card>
+        <Field
+          label={t.settings.reminder}
+          value={reminder}
+          onChangeText={changeReminder}
+          hint={t.settings.reminderHint}
+          error={isReminderValid ? null : t.settings.reminderError}
+        />
+      </Card>
+      <Card>
+        <T variant="label">{t.settings.data}</T>
+        <T variant="small" tone="muted">{t.settings.exportHint}</T>
+        <Button label={t.settings.export} icon="download" kind="outline" onPress={saveExport} />
+        {exportStatus === 'done' ? <T variant="small" tone="good" accessibilityLiveRegion="polite">{t.settings.exported}</T> : null}
+        {exportStatus === 'failed' ? <Notice>{t.settings.exportError}</Notice> : null}
+      </Card>
+    </Screen>
+  );
+}

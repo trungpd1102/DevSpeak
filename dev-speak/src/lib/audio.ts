@@ -5,13 +5,20 @@ import {
   useAudioPlayer,
   useAudioPlayerStatus,
   useAudioRecorder,
+  useAudioRecorderState,
 } from 'expo-audio';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { stopSpeaking } from './speech';
 
 export type Take = { uri: string; seconds: number };
 
-const VOICE_RECORDING = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64_000 };
+const VOICE_RECORDING = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 64_000, isMeteringEnabled: true };
+const LEVEL_INTERVAL_MS = 100;
+const SILENCE_DB = -60;
+
+/** Microphone level in dBFS (-160 to 0) as 0 to 1, with quiet room noise at 0. */
+export const levelOf = (decibels: number | undefined): number =>
+  Math.min(1, Math.max(0, ((decibels ?? -160) - SILENCE_DB) / -SILENCE_DB));
 /** Shown in the chosen language through `t.audio`. */
 export type RecorderError = 'permission' | 'start' | 'stop';
 
@@ -58,7 +65,10 @@ export function useRecorder() {
     }
   }, [recorder]);
 
-  return { isRecording, error, start, stop };
+  const { metering } = useAudioRecorderState(recorder, LEVEL_INTERVAL_MS);
+  const level = isRecording ? levelOf(metering) : 0;
+
+  return { isRecording, error, level, start, stop };
 }
 
 export function usePlayback() {

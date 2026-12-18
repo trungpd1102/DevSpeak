@@ -7,7 +7,6 @@ type Schedulable = { id: string; topic: string };
 type Scheduled<T> = { card: T; stored: StoredCard };
 
 const LEARN_AHEAD_MS = 20 * 60_000;
-const TOPIC_LOOKAHEAD = 6;
 const GRADES: Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy];
 
 const scheduler = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: true }));
@@ -56,34 +55,25 @@ const isWaitingToday = (now: Date) => {
   return (item: Scheduled<unknown>) => isDueNow(item) || (isLearning(item) && isDueSoon(item));
 };
 
-/** Cards `pickNext` would still show today, new ones aside. */
+/** Cards to speak today, soonest due first. */
+export function waitingCards<T extends Schedulable>(deck: readonly T[], srs: SrsMap, now: Date): T[] {
+  return scheduledCards(deck, srs).filter(isWaitingToday(now)).map((item) => item.card);
+}
+
+/** Cards never graded, in deck order. */
+export function freshCards<T extends Schedulable>(deck: readonly T[], srs: SrsMap): T[] {
+  return deck.filter(isFresh(srs));
+}
+
+/** Cards graded before, soonest due first. */
+export function seenCards<T extends Schedulable>(deck: readonly T[], srs: SrsMap): T[] {
+  return scheduledCards(deck, srs).map((item) => item.card);
+}
+
 export function countWaiting(deck: readonly Schedulable[], srs: SrsMap, now: Date): number {
-  return scheduledCards(deck, srs).filter(isWaitingToday(now)).length;
+  return waitingCards(deck, srs, now).length;
 }
 
 export function countFresh(deck: readonly Schedulable[], srs: SrsMap): number {
-  return deck.filter(isFresh(srs)).length;
-}
-
-const otherTopicFirst = <T extends Schedulable>(cards: T[], lastTopic?: string): T | undefined =>
-  cards.slice(0, TOPIC_LOOKAHEAD).find((card) => card.topic !== lastTopic) ?? cards[0];
-
-/** Due reviews, then new cards, then cards still in their learning steps. */
-export function pickNext<T extends Schedulable>(
-  deck: readonly T[],
-  srs: SrsMap,
-  now: Date,
-  newLeft: number,
-  lastTopic?: string,
-): T | null {
-  const scheduled = scheduledCards(deck, srs);
-
-  const due = scheduled.filter(isDueBy(now.getTime())).map((item) => item.card);
-  if (due.length > 0) return otherTopicFirst(due, lastTopic) ?? null;
-
-  const fresh = newLeft > 0 ? otherTopicFirst(deck.filter(isFresh(srs)), lastTopic) : undefined;
-  if (fresh) return fresh;
-
-  const learning = scheduled.filter(isLearning).find(isDueBy(now.getTime() + LEARN_AHEAD_MS));
-  return learning?.card ?? null;
+  return freshCards(deck, srs).length;
 }

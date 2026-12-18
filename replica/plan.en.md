@@ -1,7 +1,7 @@
 # DevSpeak build plan, from the beginning
 
 Date: 2026-12-18. Based on `architecture.en.md`. Vietnamese version: `plan.md`.
-Status: M0 in progress (2026-12-18). Each step ends with a checkbox and a test that proves it works.
+Status: M0 and M1 built (2026-12-18); M1 waits for a week of real use. Each step ends with a checkbox and a test that proves it works.
 
 ## The frame
 
@@ -61,7 +61,7 @@ About 16 weeks at 10 hours a week, to the end of M4. Weeks are estimates; after 
 
 Goal: the app looks like the mockups and speaks both languages, with no change in what it does.
 
-1. [x] **user** Create a git repository for `dev-speak/` alone (the folder now sits inside a repository covering the whole E drive). Add `.gitignore` for `node_modules`, `.expo`, `.playwright-mcp`, exported sessions and `ke-hoach-12-thang.md`. Done 2026-12-18 (Claude ran `git init`; no commit yet).
+1. [x] **user** Create a git repository for `dev-speak/` alone (the folder now sits inside a repository covering the whole E drive). Add `.gitignore` for `node_modules`, `.expo`, `.playwright-mcp`, exported sessions and `ke-hoach-12-thang.md`. Done 2026-12-18 (Claude ran `git init`; first commit made).
 2. [~] Install `@expo-google-fonts/baloo-2`, `@expo-google-fonts/nunito`, `react-native-svg`, `expo-localization`. Remove Be Vietnam Pro and JetBrains Mono. Installed 2026-12-18. The two old font packages are no longer imported but still in `package.json`: removing them needs `npm uninstall`, which the user runs.
 3. [x] `lib/theme.ts`: the colour table from "Visual style", light and dark, plus the four activity colours. Test: every pair listed in the spec has contrast 4.5:1 or more (a small script, run once). Done: colours in `lib/palette.ts` (no React, so `palette.test.ts` checks every pair on each test run), hooks in `lib/theme.ts`.
 4. [x] `components/ui.tsx`: clay buttons with a hard bottom edge and a 120 ms press, cards, round buttons, the sliding panel, the planet (SVG). Reduced motion respected. Done; planet in `components/Planet.tsx`.
@@ -75,17 +75,19 @@ Done when: `npm test`, `npm run typecheck` green; the app in Chrome and on an An
 
 Goal: a mixed round of quizzes and speaking, with results. Only speaking changes the schedule.
 
-1. [ ] `lib/quiz.ts`: `buildQuestion(card, kind, deck, seed)` for `choose` and `listen`. Tests: 4 different answers, the right one included, same seed gives same question, cards from other topics preferred for wrong answers.
-2. [ ] `lib/round.ts`: `buildRound`, `nextSteps`, `roundSummary`. Tests: due cards first; new cards capped by `newPerDay`; a new card is quizzed before it is spoken, with at least 2 other steps between; Again or Hard adds a quiz in another form then speaking, at most 2 times; quiz results never touch `srs`.
-3. [ ] `progress.ts`: `quiz` count in `DayLog`. Old saves load with defaults (test with a saved object from today's app).
-4. [ ] D01 Cards: "Start 20 cards", "Just 5 cards". Round size in settings (5, 10, 20, 50).
-5. [ ] D02 Round: progress bar; quiz step; speaking step reusing today's speaking screen (microphone, metering wave, flip, model with "Listen slowly", self-grade).
-6. [ ] D03 Feedback panel: slides up, right or wrong with tick or cross, full sentence, note, listen. "I don't remember" counts as wrong.
-7. [ ] D04 Results: recognized, spoken, cards to say again. Leaving midway keeps graded cards.
-8. [ ] D05 Settings: round size, language, reminder time field (does nothing yet), export data to a file.
-9. [ ] Quiz-only mode: 10 questions, no schedule change, results say how many cards still wait for speaking.
+1. [x] `lib/quiz.ts`: `buildQuestion(card, kind, deck, seed)` for `choose` and `listen`. Tests: 4 different answers, the right one included, same seed gives same question, cards from other topics preferred for wrong answers. Done; the order comes from a seeded hash, not `Math.random`.
+2. [x] `lib/round.ts`: `buildRound`, `nextSteps`, `roundSummary`. Tests: due cards first; new cards capped by `newPerDay`; a new card is quizzed before it is spoken, with at least 2 other steps between; Again or Hard adds a quiz in another form then speaking, at most 2 times; quiz results never touch `srs`. Done; `round.ts` never reads or writes `srs`, only the screen grades a speaking step.
+3. [x] `progress.ts`: `quiz` count in `DayLog`. Old saves load with defaults (test with a saved object from today's app).
+4. [x] D01 Cards: "Start 20 cards", "Just 5 cards". Round size in settings (5, 10, 20, 50).
+5. [x] D02 Round: progress bar; quiz step; speaking step reusing today's speaking screen (microphone, metering wave, flip, model with "Listen slowly", self-grade).
+6. [x] D03 Feedback panel: slides up, right or wrong with tick or cross, full sentence, note, listen. "I don't remember" counts as wrong.
+7. [x] D04 Results: recognized, spoken, cards to say again. Leaving midway keeps graded cards.
+8. [x] D05 Settings: round size, language, reminder time field (does nothing yet), export data to a file. Done; on Android the export opens the share sheet, on the web it downloads a file.
+9. [x] Quiz-only mode: 10 questions, no schedule change, results say how many cards still wait for speaking.
 
 Done when: 20 cards go through a round on the phone without a crash; tests cover every rule in "Key decisions"; the user has studied with it for a week and the round length feels right.
+
+Checked 2026-12-18 on the Android emulator: a mixed round, a quiz-only round, relearning after Again, results, settings, export, both languages. Fixes: `toSorted` and `findLast` are missing in Hermes on Expo Go, so the code uses a spread copy instead; the "My voice" wave now sits under its button. Still to do: a 20-card round on a real phone (the deck gave 8 new cards a day) and a week of real use.
 
 ## M2 Server (4 weeks)
 
