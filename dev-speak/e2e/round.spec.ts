@@ -66,13 +66,13 @@ test.describe('given a new learner on the Cards tab', () => {
     await expect(page.getByText('Say these again next time')).toBeVisible();
   });
 
-  test('leaving_midway_keeps_the_graded_sentence', async ({ page }) => {
+  test('going_back_midway_keeps_the_graded_sentence', async ({ page }) => {
     // Given
     await page.getByRole('button', { name: 'Just 5 cards' }).click();
     await playRound(page, { saysBeforeStop: 1 });
 
     // When
-    await page.getByRole('button', { name: 'Leave the round' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
 
     // Then
     await expect(page.getByText('1 to say again, 7 new')).toBeVisible();

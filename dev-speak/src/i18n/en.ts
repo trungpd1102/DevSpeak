@@ -88,7 +88,7 @@ export const en: Dict = {
   },
 
   round: {
-    leave: 'Leave the round',
+    back: 'Back',
     progress: 'Round progress',
     chooseAsk: 'Which English sentence fits this situation?',
     listenAsk: 'Listen, then pick the matching situation',

@@ -86,7 +86,7 @@ export const vi = {
   },
 
   round: {
-    leave: 'Thoát lượt ôn',
+    back: 'Quay lại',
     progress: 'Tiến độ lượt ôn',
     chooseAsk: 'Câu tiếng Anh nào hợp với tình huống này?',
     listenAsk: 'Nghe rồi chọn tình huống đúng',

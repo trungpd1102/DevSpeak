@@ -93,7 +93,7 @@ function RoundRunner({ canListen }: { canListen: boolean }) {
     next(option.grade >= Rating.Good);
   };
 
-  const leave = () => {
+  const goBack = () => {
     if (router.canGoBack()) {
       router.back();
       return;
@@ -104,8 +104,8 @@ function RoundRunner({ canListen }: { canListen: boolean }) {
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top + SPACE.sm }]}>
       <View style={styles.header}>
-        <Pressable onPress={leave} accessibilityRole="button" accessibilityLabel={t.round.leave} style={styles.close} hitSlop={8}>
-          <Icon name="x" size={26} tone="muted" />
+        <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={t.round.back} style={styles.back} hitSlop={8}>
+          <Icon name="arrow-left" size={26} tone="text" />
         </Pressable>
         <View style={styles.progress}>
           <ProgressBar value={round.steps.length === 0 ? 1 : round.position / round.steps.length} label={t.round.progress} />
@@ -128,7 +128,7 @@ function RoundRunner({ canListen }: { canListen: boolean }) {
           round={round}
           cardsById={cardsById}
           waiting={countWaiting(deck, srs, new Date())}
-          onDone={leave}
+          onDone={goBack}
           onAgain={() => setRound(makeRound())}
         />
       )}
@@ -142,6 +142,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg,
     width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center',
   },
-  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   progress: { flex: 1 },
 });
