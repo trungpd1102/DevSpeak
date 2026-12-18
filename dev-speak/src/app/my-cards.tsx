@@ -31,7 +31,7 @@ function SavedCard({ card, onRemove }: { card: CardItem; onRemove: (cardId: stri
 }
 
 export default function MyCardsScreen() {
-  const { custom, addCard, removeCard } = useStore();
+  const { myCards, addCard, removeCard } = useStore();
   const t = useT();
   const [vi, setVi] = useState('');
   const [en, setEn] = useState('');
@@ -72,8 +72,8 @@ export default function MyCardsScreen() {
         <Field label={t.myCards.note} value={note} onChangeText={setNote} />
         <Button label={t.myCards.save} onPress={save} />
       </Card>
-      {custom.length > 0 ? <T variant="heading">{t.myCards.saved(custom.length)}</T> : null}
-      {[...custom].reverse().map((card) => <SavedCard key={card.id} card={card} onRemove={removeCard} />)}
+      {myCards.length > 0 ? <T variant="heading">{t.myCards.saved(myCards.length)}</T> : null}
+      {[...myCards].reverse().map((card) => <SavedCard key={card.id} card={card} onRemove={removeCard} />)}
     </Screen>
   );
 }

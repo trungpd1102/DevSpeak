@@ -1,4 +1,5 @@
 import { isLang, type Lang } from '../i18n/lang.ts';
+import { isRecord } from '../shared/validate.ts';
 import { isAppearance, isThemeId, type Appearance, type ThemeId } from './palette.ts';
 import { DEFAULT_ROUND_SIZE, ROUND_SIZES, type RoundSize } from './round.ts';
 
@@ -23,8 +24,6 @@ export const defaultSettings = (lang: Lang): DeviceSettings => ({
   theme: 'galaxy',
 });
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isRoundSize = (value: unknown): value is RoundSize => ROUND_SIZES.some((size) => size === value);
 

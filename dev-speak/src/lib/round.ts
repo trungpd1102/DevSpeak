@@ -1,11 +1,11 @@
+import { ROUND_SIZES, type RoundSize } from '../shared/types.ts';
 import type { QuizKind } from './quiz.ts';
 import { freshCards, seenCards, waitingCards, type SrsMap } from './srs.ts';
 
 /** Rules from "Key decisions" in replica/architecture.en.md. Nothing here changes the review schedule. */
 
 export type RoundMode = 'mixed' | 'quizOnly';
-export type RoundSize = 5 | 10 | 20 | 50;
-export const ROUND_SIZES: readonly RoundSize[] = [5, 10, 20, 50];
+export { ROUND_SIZES, type RoundSize };
 export const DEFAULT_ROUND_SIZE: RoundSize = 20;
 export const QUIZ_ONLY_SIZE = 10;
 /** A card graded Again or Hard gets another quiz and another try at most this often in one round. */

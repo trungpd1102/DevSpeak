@@ -93,10 +93,14 @@ Mục tiêu: đăng nhập trên PC và điện thoại, học ở máy nào cũ
 
 Tuần 1, mã dùng chung và sự kiện:
 
-1. [ ] `lib/events.ts`: các kiểu sự kiện, `applyEvent(state, event)`. Kiểm thử: đảo thứ tự ra cùng kết quả; lần chấm muộn hơn thắng; số đếm cộng dồn; `removeCard` không hoàn lại.
-2. [ ] Đưa mọi thay đổi trong `store.tsx` qua sự kiện; thêm hàng chờ gửi (chỉ ghi sau khi đăng nhập).
-3. [ ] `lib/cards.ts`: `mergeCards(local, downloaded)` có dấu xóa; thẻ có thêm `owner` và `updatedAt`; `data/cards.ts` thành bản sao cho lần mở đầu. Kiểm thử: sửa muộn hơn thắng, dấu xóa làm mất thẻ, thẻ chung và thẻ riêng không đụng nhau.
-4. [ ] `lib/validate.ts`: `checkUsername`, `checkPassword`, `checkProfile`, `checkCard`, kiểm tra sự kiện và lô. Dùng chung cho app và máy chủ. Kiểm thử từng quy định trong `dynamodb.md`.
+1. [x] `lib/events.ts`: các kiểu sự kiện, `applyEvent(state, event)`. Kiểm thử: đảo thứ tự ra cùng kết quả; lần chấm muộn hơn thắng; số đếm cộng dồn; `removeCard` không hoàn lại.
+   Xong 2026-12-18. Kiểu sự kiện đặt trong `src/shared/types.ts` để máy chủ dùng chung. Bài kiểm thử đảo thứ tự chạy mọi thứ tự của một nhóm sự kiện từ hai thiết bị (120 thứ tự). Thẻ tạm dừng giữ thời điểm thay đổi, nên thay đổi muộn hơn thắng dù đến theo thứ tự nào. `removeCard` không còn là sự kiện (xem "Cách đồng bộ"); xóa thẻ dùng dấu xóa, kiểm thử ở bước 3.
+2. [x] Đưa mọi thay đổi trong `store.tsx` qua sự kiện; thêm hàng chờ gửi (chỉ ghi sau khi đăng nhập).
+   Xong 2026-12-18. Chấm thẻ và luyện tập đi qua sự kiện; thẻ, bản ghi âm và cài đặt thì không, vì chúng không nằm trong nhật ký sự kiện. Phần đọc dữ liệu đã lưu chuyển sang `lib/saved.ts` để kiểm thử được dữ liệu của M1: thẻ riêng trong `custom` được thêm chủ sở hữu và thời điểm sửa. `account` để null đến khi có đăng nhập (tuần 4), nên hàng chờ hiện vẫn trống. e2e: thẻ từ M1 vẫn hiện và được học trước; lần chấm còn sau khi tải lại. Đã thử trên máy ảo Android với dữ liệu M1 có sẵn.
+3. [x] `lib/cards.ts`: `mergeCards(local, downloaded)` có dấu xóa; thẻ có thêm `owner` và `updatedAt`; `data/cards.ts` thành bản sao cho lần mở đầu. Kiểm thử: sửa muộn hơn thắng, dấu xóa làm mất thẻ, thẻ chung và thẻ riêng không đụng nhau.
+   Xong 2026-12-18. Trước khi đăng nhập, thẻ riêng có chủ là `me` (không tên đăng nhập nào ngắn vậy); khi gộp, mọi thẻ không thuộc `shared` đều tính là thẻ của người dùng. `deckOf` cũng bỏ qua thẻ đang tạm dừng. e2e: thẻ đã xóa vẫn mất sau khi tải lại.
+4. [x] `lib/validate.ts`: `checkUsername`, `checkPassword`, `checkProfile`, `checkCard`, kiểm tra sự kiện và lô. Dùng chung cho app và máy chủ. Kiểm thử từng quy định trong `dynamodb.md`.
+   Xong 2026-12-18, là `src/shared/validate.ts` kèm `errorCodes.ts`. Thêm hai quy định vào `dynamodb.md`: tên đăng nhập `shared` bị giữ lại, vì tài khoản đó sẽ sở hữu thẻ có sẵn; id thẻ dài 3 đến 80 ký tự (`daily-1` có sẵn dài 7), thẻ riêng bắt đầu bằng `mine-`. Kiểm tra thêm: sự kiện `seed` đi một mình, trong lô `seed-<deviceId>`.
 
 Tuần 2, logic máy chủ chưa cần AWS:
 

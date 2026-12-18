@@ -310,7 +310,7 @@ type DeviceSettings = {
   reminderAt: string | null;     // '21:00', null means off; this device only
   lang: Lang;                    // used before login; after login the profile's language wins
 };
-// paused: string[]  ids of paused cards
+// paused: Record<cardId, { isPaused: boolean; at: string }>  the time lets the later change win in any order
 
 // lib/progress.ts: added to DayLog
 // quiz: number      quiz questions answered

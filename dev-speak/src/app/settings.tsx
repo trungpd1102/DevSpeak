@@ -18,7 +18,7 @@ type ExportStatus = 'idle' | 'done' | 'failed';
 
 /** D05, device part. The profile, sync and account parts arrive with login in M2. */
 export default function SettingsScreen() {
-  const { srs, custom, days, recordings, settings, updateSettings } = useStore();
+  const { srs, days, paused, myCards, recordings, settings, updateSettings } = useStore();
   const t = useT();
   const [reminder, setReminder] = useState(settings.reminderAt ?? '');
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
@@ -41,7 +41,7 @@ export default function SettingsScreen() {
   };
 
   const saveExport = async () => {
-    const data = { app: 'DevSpeak', exportedAt: new Date().toISOString(), srs, custom, days, recordings, settings };
+    const data = { app: 'DevSpeak', exportedAt: new Date().toISOString(), srs, days, paused, cards: myCards, recordings, settings };
     const status = await exportData(`devspeak-${dateKey()}.json`, JSON.stringify(data, null, 2)).then(
       (): ExportStatus => 'done',
       (): ExportStatus => 'failed',

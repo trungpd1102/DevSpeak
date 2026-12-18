@@ -1,9 +1,8 @@
+import { LANGS, type Lang } from '../shared/types.ts';
 import { en } from './en.ts';
 import { vi, type Dict } from './vi.ts';
 
-export type Lang = 'vi' | 'en';
-
-export const LANGS: readonly Lang[] = ['vi', 'en'];
+export { LANGS, type Lang };
 
 export const DICTS: Record<Lang, Dict> = { vi, en };
 

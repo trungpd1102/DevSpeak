@@ -95,10 +95,14 @@ Goal: log in on PC and phone, study on either, see the same progress on both.
 
 Week 1, shared code and events:
 
-1. [ ] `lib/events.ts`: event types, `applyEvent(state, event)`. Tests: shuffling events gives the same state; the later grade wins; counts add up; `removeCard` sticks.
-2. [ ] Route every change in `store.tsx` through events; add the send queue (queued only after login).
-3. [ ] `lib/cards.ts`: `mergeCards(local, downloaded)` with tombstones; cards get `owner` and `updatedAt`; `data/cards.ts` becomes the first-start copy. Tests: later edit wins, tombstone removes, shared and own cards don't collide.
-4. [ ] `lib/validate.ts`: `checkUsername`, `checkPassword`, `checkProfile`, `checkCard`, event and batch checks. Shared by app and server. Tests for each rule in `dynamodb.md`.
+1. [x] `lib/events.ts`: event types, `applyEvent(state, event)`. Tests: shuffling events gives the same state; the later grade wins; counts add up; `removeCard` sticks.
+   Done 2026-12-18. Event types live in `src/shared/types.ts`, so the server can import them. The shuffle test applies every order of a mixed set from two devices (120 orders). Paused cards keep the time of the change, so the later change wins in any order. `removeCard` is no longer an event (see "How sync works"); deletions are tombstones, tested in step 3.
+2. [x] Route every change in `store.tsx` through events; add the send queue (queued only after login).
+   Done 2026-12-18. Grades and practice go through events; cards, recordings and settings don't, since they don't travel in the event log. Reading a save moved to `lib/saved.ts`, so M1 saves are tested: own cards in `custom` gain an owner and an update time. `account` stays null until login (week 4), so the queue stays empty for now. e2e: an M1 card is still listed and studied first; a grade survives a reload. Also checked on the Android emulator, on an existing M1 save.
+3. [x] `lib/cards.ts`: `mergeCards(local, downloaded)` with tombstones; cards get `owner` and `updatedAt`; `data/cards.ts` becomes the first-start copy. Tests: later edit wins, tombstone removes, shared and own cards don't collide.
+   Done 2026-12-18. Before login, own cards have the owner `me` (no username is that short); any card not owned by `shared` counts as the user's own when merging. `deckOf` also leaves out paused cards. e2e: a deleted card stays deleted after a reload.
+4. [x] `lib/validate.ts`: `checkUsername`, `checkPassword`, `checkProfile`, `checkCard`, event and batch checks. Shared by app and server. Tests for each rule in `dynamodb.md`.
+   Done 2026-12-18, as `src/shared/validate.ts` with `errorCodes.ts`. Two rules added to `dynamodb.md`: the username `shared` is reserved, because that account would own the built-in cards; card ids are 3 to 80 characters (the built-in `daily-1` has 7), and own cards start with `mine-`. Also enforced: a `seed` event travels alone, in the batch `seed-<deviceId>`.
 
 Week 2, server logic without AWS:
 

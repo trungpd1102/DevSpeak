@@ -1,14 +1,7 @@
-export type TopicId =
-  | 'client' | 'standup' | 'review' | 'explain' | 'fintech' | 'casual' | 'daily' | 'interview' | 'mine';
+import { SHARED_OWNER, type Card, type TopicId } from '../shared/types.ts';
 
-export type CardItem = {
-  id: string;
-  topic: TopicId;
-  /** Situation in Vietnamese. The learner says the English out loud before flipping. */
-  vi: string;
-  en: string;
-  note: string;
-};
+export type { TopicId };
+export type CardItem = Card;
 
 type Row = [vi: string, en: string, note: string];
 
@@ -107,11 +100,19 @@ const ROWS: Record<DeckTopic, Row[]> = {
   ],
 };
 
+/** The server's copy is newer than this once the owner edits a shared card, so the download wins. */
+export const BUILT_IN_AT = '2026-12-18T00:00:00.000Z';
+
 const byTopic = DECK_TOPICS.map((topic) =>
-  ROWS[topic].map(([vi, en, note], i): CardItem => ({ id: `${topic}-${i + 1}`, topic, vi, en, note })),
+  ROWS[topic].map(
+    ([vi, en, note], i): CardItem => ({ id: `${topic}-${i + 1}`, topic, vi, en, note, owner: SHARED_OWNER, updatedAt: BUILT_IN_AT }),
+  ),
 );
 
-/** Interleaved across topics, so consecutive new cards never drill one situation in a block. */
+/**
+ * The first-start copy of the server's shared cards. Interleaved across topics,
+ * so consecutive new cards never drill one situation in a block.
+ */
 export const DECK: CardItem[] = Array.from(
   { length: Math.max(...byTopic.map((list) => list.length)) },
   (_, i) => byTopic.flatMap((list) => list.slice(i, i + 1)),

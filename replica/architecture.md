@@ -304,7 +304,7 @@ type DeviceSettings = {
   reminderAt: string | null;     // '21:00', null là tắt; chỉ ở máy này
   lang: Lang;                    // dùng trước khi đăng nhập; sau đó theo ngôn ngữ trong hồ sơ
 };
-// paused: string[]  danh sách id thẻ đang tạm dừng
+// paused: Record<cardId, { isPaused: boolean; at: string }>  giữ thời điểm để thay đổi muộn hơn thắng, dù đến theo thứ tự nào
 
 // lib/progress.ts: thêm vào DayLog
 // quiz: number      số câu trắc nghiệm đã làm

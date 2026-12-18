@@ -174,15 +174,16 @@ DynamoDB enforces only the keys. The rest is kept honest in three places:
 
 | field | rule |
 | --- | --- |
-| `username` | `^[a-z0-9_]{3,30}$` after lower-casing |
+| `username` | `^[a-z0-9_]{3,30}$` after lower-casing; `shared` is reserved, because it owns the built-in cards |
 | `password` | 10 to 128 characters after Unicode NFC normalization |
 | `displayName` | 1 to 40 characters after trimming; no control characters |
 | `goal` | one of `interview`, `clientCalls`, `standupReview`, `dailyChat` |
 | `lang` | `vi` or `en` |
 | `newPerDay` | whole number 0 to 20 |
 | `roundSize` | 5, 10, 20 or 50 |
-| `profileUpdatedAt`, event `at` | valid ISO time, at most 5 minutes in the future |
-| `batchId`, `deviceId`, event `id`, `cardId` | 8 to 80 characters of `[A-Za-z0-9_-]` |
+| `profileUpdatedAt`, card `updatedAt`, event `at` | ISO time exactly as `toISOString` writes it (`YYYY-MM-DDTHH:MM:SS.sssZ`), so times compare correctly as text; at most 5 minutes in the future |
+| `batchId`, `deviceId`, event `id` | 8 to 80 characters of `[A-Za-z0-9_-]` |
+| `cardId` | 3 to 80 characters of `[A-Za-z0-9_-]` (built-in ids such as `daily-1` have 7); a person's own cards start with `mine-`, so they never take a built-in card's id |
 | card `en` | 1 to 300 characters; `vi` 1 to 300; `note` 0 to 500; `gap` absent or a substring of `en` found exactly once |
 | card `topic` | one of the topics in `data/cards.ts` |
 | card `word`, suggest input | 1 to 60 characters, letters, spaces, hyphens and apostrophes |
