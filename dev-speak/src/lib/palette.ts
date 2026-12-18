@@ -61,6 +61,51 @@ export const DARK: Colors = {
   micRingInner: '#57264A',
 };
 
+export type Mode = 'light' | 'dark';
+
+/** What the user picks: follow the phone, or always light, or always dark. */
+export type Appearance = 'system' | Mode;
+export const APPEARANCES: Appearance[] = ['system', 'light', 'dark'];
+
+export type ThemeId = 'galaxy' | 'ocean' | 'forest' | 'sunset';
+export const THEME_IDS: ThemeId[] = ['galaxy', 'ocean', 'forest', 'sunset'];
+
+export const isThemeId = (value: unknown): value is ThemeId => THEME_IDS.some((id) => id === value);
+export const isAppearance = (value: unknown): value is Appearance => APPEARANCES.some((appearance) => appearance === value);
+
+export function resolveMode(appearance: Appearance, phoneScheme: string | null | undefined): Mode {
+  const phoneMode: Mode = phoneScheme === 'dark' ? 'dark' : 'light';
+  return appearance === 'system' ? phoneMode : appearance;
+}
+
+/** The colours a theme changes. Accent, right and wrong stay the same in every theme, so they keep their meaning. */
+type Brand = Pick<
+  Colors,
+  'bg' | 'card' | 'text' | 'muted' | 'line' | 'control' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryEdge' | 'edge' | 'tint' | 'onTint'
+>;
+
+const themed = (light: Brand, dark: Brand): Record<Mode, Colors> => ({ light: { ...LIGHT, ...light }, dark: { ...DARK, ...dark } });
+
+/**
+ * Galaxy is the original. The others are Galaxy turned to another hue with each colour kept at the same
+ * luminance, so every pair keeps Galaxy's contrast; `palette.test.ts` checks them all anyway.
+ */
+export const THEMES: Record<ThemeId, Record<Mode, Colors>> = {
+  galaxy: { light: LIGHT, dark: DARK },
+  ocean: themed(
+    { bg: '#E7F4FD', card: '#FFFFFF', text: '#12212B', muted: '#475B69', line: '#B5D6EE', control: '#4B85AF', primary: '#2B6894', onPrimary: '#FFFFFF', primaryText: '#2D5F82', primaryEdge: '#1F435D', edge: '#A9CFEA', tint: '#D0E9FB', onTint: '#244B66' },
+    { bg: '#081016', card: '#13222C', text: '#E2F2FD', muted: '#9CBACF', line: '#273E4F', control: '#5188AF', primary: '#63B7F2', onPrimary: '#0D1D29', primaryText: '#91CCF6', primaryEdge: '#3A6A8D', edge: '#03070A', tint: '#1F3646', onTint: '#ADD9F8' },
+  ),
+  forest: themed(
+    { bg: '#E7F5EE', card: '#FFFFFF', text: '#16221C', muted: '#4C5C54', line: '#B8D9C9', control: '#5C8972', primary: '#3F6D56', onPrimary: '#FFFFFF', primaryText: '#3C624F', primaryEdge: '#2A4638', edge: '#ACD2BF', tint: '#D1ECDF', onTint: '#304D3F' },
+    { bg: '#0A100D', card: '#17221D', text: '#E2F3EB', muted: '#A0BCAE', line: '#2D3F36', control: '#618B76', primary: '#66C193', onPrimary: '#121E18', primaryText: '#92D3B2', primaryEdge: '#486E5B', edge: '#040705', tint: '#26372E', onTint: '#AEDEC6' },
+  ),
+  sunset: themed(
+    { bg: '#FEEFE9', card: '#FFFFFF', text: '#2F1A12', muted: '#6D5248', line: '#F1C9BB', control: '#B86C50', primary: '#A04A2B', onPrimary: '#FFFFFF', primaryText: '#8D472D', primaryEdge: '#65321F', edge: '#EEC0AF', tint: '#FDE0D5', onTint: '#6F3824' },
+    { bg: '#180C08', card: '#301B13', text: '#FEECE5', muted: '#D3AEA0', line: '#543428', control: '#B57158', primary: '#F89672', onPrimary: '#2C150D', primaryText: '#FAB59C', primaryEdge: '#98533B', edge: '#0C0503', tint: '#4B2B20', onTint: '#FBC8B5' },
+  ),
+};
+
 export type ActivityId = 'cards' | 'dictation' | 'pairs' | 'speak';
 
 /** `text` is the activity colour used for words on `bg` or `card`. */
@@ -70,29 +115,20 @@ const pink = { fill: '#FF8FD0', onFill: '#3D0A2B', edge: '#C4579A' };
 const sky = { fill: '#6FDBFA', onFill: '#06303F', edge: '#3499BA' };
 const amber = { fill: '#FFC06A', onFill: '#3D2204', edge: '#C98330' };
 
-const cardsActivity = (colors: Colors): ActivityColors => ({
-  fill: colors.primary,
-  onFill: colors.onPrimary,
-  edge: colors.primaryEdge,
-  text: colors.primaryText,
-});
-
-export const ACTIVITIES: Record<'light' | 'dark', Record<ActivityId, ActivityColors>> = {
-  light: {
-    cards: cardsActivity(LIGHT),
-    dictation: { ...pink, text: '#9C1F6B' },
-    pairs: { ...sky, text: '#0B5C7C' },
-    speak: { ...amber, text: '#7F4A05' },
-  },
-  dark: {
-    cards: cardsActivity(DARK),
-    dictation: { ...pink, text: '#FFA6DC' },
-    pairs: { ...sky, text: '#86E4FF' },
-    speak: { ...amber, text: '#FFCF8A' },
-  },
+const ACTIVITY_TEXT: Record<Mode, Record<'dictation' | 'pairs' | 'speak', string>> = {
+  light: { dictation: '#9C1F6B', pairs: '#0B5C7C', speak: '#7F4A05' },
+  dark: { dictation: '#FFA6DC', pairs: '#86E4FF', speak: '#FFCF8A' },
 };
 
-/** The pink planet with a ring, the same in both themes. */
+/** Cards take the theme's own colour; the other activities keep theirs in every theme. */
+export const activitiesFor = (colors: Colors, mode: Mode): Record<ActivityId, ActivityColors> => ({
+  cards: { fill: colors.primary, onFill: colors.onPrimary, edge: colors.primaryEdge, text: colors.primaryText },
+  dictation: { ...pink, text: ACTIVITY_TEXT[mode].dictation },
+  pairs: { ...sky, text: ACTIVITY_TEXT[mode].pairs },
+  speak: { ...amber, text: ACTIVITY_TEXT[mode].speak },
+});
+
+/** The pink planet with a ring, the same in every theme. */
 export const PLANET = { body: '#FF8FD0', shade: '#C4579A', glow: '#FFD1EC', ring: '#FFC06A', ringShade: '#C98330' };
 
 const channel = (hex: string, start: number): number => {

@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ThemePicker } from '../components/ThemePicker';
 import { Button, Card, Field, Notice, Screen, Segments, T } from '../components/ui';
 import { LANGS, useT, type Lang } from '../i18n';
 import { DICTS } from '../i18n/lang';
 import { dateKey } from '../lib/dates';
 import { exportData } from '../lib/exportData';
+import { APPEARANCES, type Appearance } from '../lib/palette';
 import { ROUND_SIZES, type RoundSize } from '../lib/round';
-import { isReminderTime, useStore } from '../lib/store';
+import { isReminderTime } from '../lib/settings';
+import { useStore } from '../lib/store';
 
 /** Each language is named in itself, so it can be found from either side. */
 const LANG_OPTIONS = LANGS.map((lang) => ({ value: lang, label: DICTS[lang].langName }));
@@ -20,6 +23,10 @@ export default function SettingsScreen() {
   const [reminder, setReminder] = useState(settings.reminderAt ?? '');
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
   const isReminderValid = reminder === '' || isReminderTime(reminder);
+  const appearanceOptions = useMemo(
+    () => APPEARANCES.map((appearance) => ({ value: appearance, label: t.settings.appearances[appearance] })),
+    [t],
+  );
 
   const changeReminder = (value: string) => {
     const trimmed = value.trim();
@@ -49,6 +56,18 @@ export default function SettingsScreen() {
         <Segments<Lang> label={t.common.language} options={LANG_OPTIONS} value={settings.lang} onChange={(lang) => updateSettings({ lang })} />
         <T variant="label">{t.settings.roundSize}</T>
         <Segments<string> label={t.settings.roundSize} options={SIZE_OPTIONS} value={String(settings.roundSize satisfies RoundSize)} onChange={changeSize} />
+      </Card>
+      <Card>
+        <T variant="label">{t.settings.look}</T>
+        <T variant="small" tone="muted">{t.settings.appearance}</T>
+        <Segments<Appearance>
+          label={t.settings.appearance}
+          options={appearanceOptions}
+          value={settings.appearance}
+          onChange={(appearance) => updateSettings({ appearance })}
+        />
+        <T variant="small" tone="muted">{t.settings.theme}</T>
+        <ThemePicker value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
       </Card>
       <Card>
         <Field

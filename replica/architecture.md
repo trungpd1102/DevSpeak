@@ -682,7 +682,13 @@ Hàm phía máy chủ, cũng kiểm thử được mà không cần AWS:
 
 ## Giao diện
 
-Phong cách **đất nặn (claymorphism), màu thiên hà, bố cục lấy ý từ Duolingo, MochiVocab và ELSA**. Người dùng chốt ngày 2026-12-17. [Xem bản vẽ](https://claude.ai/artifact/6SrohwWfHtHMZwD8zzVZ6R), hai hàng trên cùng: nền sáng và nền tối. Chưa áp dụng vào code.
+Phong cách **đất nặn (claymorphism), màu thiên hà, bố cục lấy ý từ Duolingo, MochiVocab và ELSA**. Người dùng chốt ngày 2026-12-17. [Xem bản vẽ](https://claude.ai/artifact/6SrohwWfHtHMZwD8zzVZ6R), hai hàng trên cùng: nền sáng và nền tối. Đã áp dụng ở M0.
+
+**Chủ đề màu (thêm 2026-12-18 theo yêu cầu người dùng).** Cài đặt có thẻ "Giao diện" với hai lựa chọn, lưu riêng từng máy trong `DeviceSettings`:
+- sáng hay tối: theo máy (mặc định), luôn sáng, luôn tối;
+- màu: Thiên hà (mặc định, bản gốc), Đại dương, Rừng, Hoàng hôn, mỗi màu có bản sáng và bản tối.
+
+Ba chủ đề mới là Thiên hà xoay sang sắc khác, mỗi màu giữ nguyên độ sáng tương đối (luminance), nên mọi cặp chữ giữ độ tương phản của Thiên hà; `palette.test.ts` kiểm cả tám bộ màu. Chỉ đổi màu thương hiệu: màu san hô (micro), xanh cho đúng và đỏ cho sai giữ nguyên ở mọi chủ đề để không đổi nghĩa. Hành tinh và màu của chép chính tả, cặp âm, luyện nói cũng giữ nguyên.
 
 Chỉ lấy ý tưởng bố cục. Không dùng linh vật, logo, hình, âm thanh hay chữ của ba app đó. Nhân vật của DevSpeak là một hành tinh hồng có vành, do mình tự vẽ.
 

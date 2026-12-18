@@ -688,7 +688,13 @@ Server functions, also tested without AWS:
 
 ## Visual style
 
-**Claymorphism in galaxy colours, with layout ideas from Duolingo, MochiVocab and ELSA.** Approved by the user on 2026-12-17. [See the mockups](https://claude.ai/artifact/6SrohwWfHtHMZwD8zzVZ6R), top two rows: light and dark. Not applied to the code yet.
+**Claymorphism in galaxy colours, with layout ideas from Duolingo, MochiVocab and ELSA.** Approved by the user on 2026-12-17. [See the mockups](https://claude.ai/artifact/6SrohwWfHtHMZwD8zzVZ6R), top two rows: light and dark. Applied in M0.
+
+**Themes (added 2026-12-18 at the user's request).** Settings has a "Look" card with two choices, kept per device in `DeviceSettings`:
+- light or dark: follow the phone (default), always light, always dark;
+- colour: Galaxy (default, the original), Ocean, Forest, Sunset, each in light and dark.
+
+The three new themes are Galaxy turned to another hue, each colour kept at the same luminance, so every text pair keeps Galaxy's contrast; `palette.test.ts` checks all eight colour sets. Only the brand colours change: the coral accent (microphone), green for right and red for wrong stay the same in every theme, so they keep their meaning. The planet and the dictation, sound-pair and speaking colours also stay.
 
 Only layout ideas are borrowed. No mascots, logos, artwork, sounds or text from those three apps. DevSpeak's own character is a pink planet with a ring, drawn for this project.
 

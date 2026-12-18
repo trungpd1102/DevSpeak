@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ACTIVITIES, contrast, DARK, LIGHT, type ActivityColors, type ColorName, type Colors } from './palette.ts';
+import { activitiesFor, contrast, resolveMode, THEME_IDS, THEMES, type ActivityColors, type ColorName, type Colors, type Mode } from './palette.ts';
 
 const TEXT_MIN = 4.5;
 
@@ -14,10 +14,9 @@ const TEXT_PAIRS: [ColorName, ColorName][] = [
   ['bad', 'badBg'], ['bad', 'card'], ['onBad', 'bad'],
 ];
 
-const THEMES: { name: 'light' | 'dark'; colors: Colors }[] = [
-  { name: 'light', colors: LIGHT },
-  { name: 'dark', colors: DARK },
-];
+const MODES: Mode[] = ['light', 'dark'];
+
+const COLOUR_SETS = THEME_IDS.flatMap((theme) => MODES.map((mode) => ({ name: `${theme} ${mode}`, mode, colors: THEMES[theme][mode] })));
 
 const lowTextPairs = (colors: Colors): string[] =>
   TEXT_PAIRS.filter(([fg, bg]) => contrast(colors[fg], colors[bg]) < TEXT_MIN).map(([fg, bg]) => `${fg} on ${bg}`);
@@ -28,8 +27,8 @@ const activityPairs = (colors: Colors, id: string, activity: ActivityColors): [s
   [`${id} text on card`, contrast(activity.text, colors.card)],
 ];
 
-const lowActivityPairs = (colors: Colors, name: 'light' | 'dark'): string[] =>
-  Object.entries(ACTIVITIES[name])
+const lowActivityPairs = (colors: Colors, mode: Mode): string[] =>
+  Object.entries(activitiesFor(colors, mode))
     .flatMap(([id, activity]) => activityPairs(colors, id, activity))
     .filter(([, value]) => value < TEXT_MIN)
     .map(([label]) => label);
@@ -44,14 +43,34 @@ describe('contrast', () => {
   });
 });
 
-THEMES.forEach(({ name, colors }) => {
-  describe(`given the ${name} theme`, () => {
+COLOUR_SETS.forEach(({ name, mode, colors }) => {
+  describe(`given the ${name} colours`, () => {
     it('every_text_pair_is_readable', () => {
       assert.deepEqual(lowTextPairs(colors), []);
     });
 
     it('every_activity_colour_is_readable', () => {
-      assert.deepEqual(lowActivityPairs(colors, name), []);
+      assert.deepEqual(lowActivityPairs(colors, mode), []);
     });
+  });
+});
+
+describe('given the appearance follows the phone', () => {
+  it('a_phone_in_dark_mode_gets_dark_colours', () => {
+    assert.equal(resolveMode('system', 'dark'), 'dark');
+  });
+
+  it('a_phone_that_does_not_say_gets_light_colours', () => {
+    assert.equal(resolveMode('system', null), 'light');
+  });
+});
+
+describe('given a fixed appearance', () => {
+  it('light_stays_light_on_a_dark_phone', () => {
+    assert.equal(resolveMode('light', 'dark'), 'light');
+  });
+
+  it('dark_stays_dark_on_a_light_phone', () => {
+    assert.equal(resolveMode('dark', 'light'), 'dark');
   });
 });

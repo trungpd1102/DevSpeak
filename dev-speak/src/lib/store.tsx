@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DECK, type CardItem } from '../data/cards';
-import { isLang, startLang, type Lang } from '../i18n/lang';
+import { startLang, type Lang } from '../i18n/lang';
 import { addPractice, type DayLog, type DayMap } from './progress';
-import { DEFAULT_ROUND_SIZE, ROUND_SIZES, type RoundSize } from './round';
+import { defaultSettings, readSettings, type DeviceSettings } from './settings';
 import type { SrsMap, StoredCard } from './srs';
 
 const STORAGE_KEY = 'devspeak.v1';
@@ -17,13 +17,6 @@ export type Recording = {
   seconds: number;
   targetSeconds: number;
 };
-
-/**
- * Settings of this device. `roundSize` moves into the profile at first login (M2).
- * `reminderAt` is 'HH:MM' or null for off; reminders arrive in M3.
- */
-export type DeviceSettings = { lang: Lang; roundSize: RoundSize; reminderAt: string | null };
-
 
 /** Everything the app keeps on this device; also the content of the export file. */
 export type AppState = { srs: SrsMap; custom: CardItem[]; days: DayMap; recordings: Recording[]; settings: DeviceSettings };
@@ -44,9 +37,7 @@ type Store = AppState & {
 
 const deviceLang = (): Lang => startLang(getLocales().map(({ languageTag }) => languageTag));
 
-const defaultSettings = (): DeviceSettings => ({ lang: deviceLang(), roundSize: DEFAULT_ROUND_SIZE, reminderAt: null });
-
-const emptyState = (): AppState => ({ srs: {}, custom: [], days: {}, recordings: [], settings: defaultSettings() });
+const emptyState = (): AppState => ({ srs: {}, custom: [], days: {}, recordings: [], settings: defaultSettings(deviceLang()) });
 
 const StoreContext = createContext<Store | null>(null);
 
@@ -60,23 +51,7 @@ const isSavedState = (value: unknown): value is SavedState =>
   Array.isArray(value.custom) &&
   Array.isArray(value.recordings);
 
-const isRoundSize = (value: unknown): value is RoundSize => ROUND_SIZES.some((size) => size === value);
-
-export const isReminderTime = (value: unknown): value is string =>
-  typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-
-/** Each setting is checked on its own, so one bad value does not reset the others. */
-function readSettings(saved: unknown): DeviceSettings {
-  const fallback = defaultSettings();
-  if (!isRecord(saved)) return fallback;
-  return {
-    lang: isLang(saved.lang) ? saved.lang : fallback.lang,
-    roundSize: isRoundSize(saved.roundSize) ? saved.roundSize : fallback.roundSize,
-    reminderAt: isReminderTime(saved.reminderAt) ? saved.reminderAt : null,
-  };
-}
-
-const withSettings = (saved: SavedState): AppState => ({ ...saved, settings: readSettings(saved.settings) });
+const withSettings = (saved: SavedState): AppState => ({ ...saved, settings: readSettings(saved.settings, deviceLang()) });
 
 function parseState(raw: string): AppState | null {
   try {

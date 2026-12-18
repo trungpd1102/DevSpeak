@@ -1,8 +1,8 @@
-import { createContext, use } from 'react';
+import { createContext, use, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
-import { ACTIVITIES, DARK, LIGHT, type ActivityColors, type ActivityId, type Colors } from './palette';
+import { activitiesFor, resolveMode, THEMES, type ActivityColors, type ActivityId, type Appearance, type Colors, type Mode, type ThemeId } from './palette';
 
-export type { ActivityId, ColorName, Colors } from './palette';
+export type { ActivityId, Appearance, ColorName, Colors, Mode, ThemeId } from './palette';
 
 export const FONT = {
   heading: 'Baloo2_700Bold',
@@ -19,9 +19,20 @@ export const EDGE = { round: 8, card: 5, button: 5 };
 export const MOTION_MS = { press: 120, panel: 200 };
 export const MAX_WIDTH = 640;
 
-export const useIsDark = (): boolean => useColorScheme() === 'dark';
-export const useColors = (): Colors => (useIsDark() ? DARK : LIGHT);
-export const useActivity = (id: ActivityId): ActivityColors => ACTIVITIES[useIsDark() ? 'dark' : 'light'][id];
+export type ThemeChoice = { theme: ThemeId; appearance: Appearance };
+
+/** Set once at the root from the device settings. */
+export const ThemeContext = createContext<ThemeChoice>({ theme: 'galaxy', appearance: 'system' });
+
+export const useMode = (): Mode => resolveMode(use(ThemeContext).appearance, useColorScheme());
+export const useIsDark = (): boolean => useMode() === 'dark';
+export const useColors = (): Colors => THEMES[use(ThemeContext).theme][useMode()];
+
+export function useActivity(id: ActivityId): ActivityColors {
+  const colors = useColors();
+  const mode = useMode();
+  return useMemo(() => activitiesFor(colors, mode)[id], [colors, mode, id]);
+}
 
 /** Set once at the root from the device setting, so each button does not subscribe on its own. */
 export const ReducedMotionContext = createContext(false);

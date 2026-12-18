@@ -6,12 +6,12 @@ import Feather from '@expo/vector-icons/Feather';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useT } from '../i18n';
-import { StoreProvider } from '../lib/store';
-import { FONT, ReducedMotionContext, useColors } from '../lib/theme';
+import { StoreProvider, useStore } from '../lib/store';
+import { FONT, ReducedMotionContext, ThemeContext, useColors, useIsDark } from '../lib/theme';
 
 /** Opening /my-cards directly still gets a back button. */
 export const unstable_settings = { anchor: '(tabs)' };
@@ -24,6 +24,18 @@ function useDeviceReducedMotion(): boolean {
     return () => subscription.remove();
   }, []);
   return isReduced;
+}
+
+/** The theme and light or dark chosen in Settings, for every screen below. */
+function ThemeFromSettings({ children }: { children: ReactNode }) {
+  const { settings } = useStore();
+  const { theme, appearance } = settings;
+  const choice = useMemo(() => ({ theme, appearance }), [theme, appearance]);
+  return <ThemeContext value={choice}>{children}</ThemeContext>;
+}
+
+function ThemedStatusBar() {
+  return <StatusBar style={useIsDark() ? 'light' : 'dark'} />;
 }
 
 function AppStack() {
@@ -63,8 +75,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ReducedMotionContext value={isReducedMotion}>
         <StoreProvider>
-          <StatusBar style="auto" />
-          <AppStack />
+          <ThemeFromSettings>
+            <ThemedStatusBar />
+            <AppStack />
+          </ThemeFromSettings>
         </StoreProvider>
       </ReducedMotionContext>
     </SafeAreaProvider>

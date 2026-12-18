@@ -84,7 +84,7 @@ type ClayProps = {
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
-  accessibilityState?: { disabled?: boolean; selected?: boolean };
+  accessibilityState?: { disabled?: boolean; selected?: boolean; checked?: boolean };
   style?: StyleProp<ViewStyle>;
   faceStyle?: StyleProp<ViewStyle>;
 };
@@ -117,6 +117,8 @@ export function Clay({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, ...accessibilityState }}
+      // React Native Web drops `checked` from accessibilityState; this reaches both platforms.
+      aria-checked={accessibilityState?.checked}
       style={[{ borderRadius: radius, backgroundColor: edge, paddingBottom: edgeHeight }, disabled ? styles.disabled : null, style]}
     >
       <Animated.View
