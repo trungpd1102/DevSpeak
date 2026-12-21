@@ -321,7 +321,7 @@ Làm ở đợt 2, cùng với đồng bộ. Trước đó app vẫn dùng đư�
 | trường | quy định |
 | --- | --- |
 | Tên đăng nhập | 3 đến 30 ký tự: a đến z, 0 đến 9 và `_`; lưu chữ thường; không đổi được |
-| Mật khẩu | 10 đến 128 ký tự, ký tự gì cũng được, không bắt trộn chữ và số (theo khuyến nghị của OWASP); lúc đăng ký nhập hai lần |
+| Mật khẩu | 12 đến 128 ký tự, có chữ thường, chữ hoa, chữ số và ký hiệu; không chứa tên đăng nhập; không phải mật khẩu phổ biến (kể cả kiểu `P@ssw0rd`); không có chuỗi như `aaaa` hay `1234`. Chủ app chọn các luật này thay cho khuyến nghị chỉ xét độ dài của OWASP vào 2026-12-21. Lúc đăng ký nhập hai lần; form đánh dấu từng luật khi đạt. Mật khẩu đặt trước thay đổi này vẫn đăng nhập được |
 | Tên hiển thị | 1 đến 40 ký tự, chỉ hiện trong app |
 
 **Lưu mật khẩu:** yêu cầu là "mật khẩu được mã hóa". Thực tế mật khẩu được băm (hash), không phải mã hóa: mã băm không đổi ngược lại thành mật khẩu được, nên ngay cả chủ app, dù đọc được cả cơ sở dữ liệu, cũng không xem được mật khẩu.

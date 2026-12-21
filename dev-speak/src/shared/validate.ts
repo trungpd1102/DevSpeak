@@ -82,11 +82,77 @@ export function checkUsername(input: unknown): Check<string> {
   return passed(username);
 }
 
-/** Normalized first, so the same password typed on a phone and a PC gives the same hash. */
-export function checkPassword(input: unknown): Check<string> {
+/** A rule a new password breaks; the app shows each one as a line of a checklist. */
+export type PasswordRule = 'length' | 'lower' | 'upper' | 'digit' | 'symbol' | 'username' | 'common' | 'pattern';
+export const PASSWORD_RULES: readonly PasswordRule[] = ['length', 'lower', 'upper', 'digit', 'symbol', 'username', 'common', 'pattern'];
+
+export const PASSWORD_MIN = 12;
+export const PASSWORD_MAX = 128;
+
+/**
+ * Words attackers try first, in English and Vietnamese. Look-alike swaps are undone
+ * before the check: "P@ssw0rd-2026!" is "password" with digits around it.
+ */
+const COMMON_WORDS = new Set([
+  'password', 'passwd', 'pass', 'qwerty', 'qwertyuiop', 'asdf', 'asdfgh', 'asdfghjkl', 'zxcvbn', 'abc', 'abcdef', 'admin', 'administrator',
+  'root', 'user', 'login', 'welcome', 'letmein', 'iloveyou', 'loveyou', 'love', 'secret', 'master', 'dragon', 'monkey', 'football',
+  'baseball', 'sunshine', 'princess', 'shadow', 'superman', 'batman', 'trustno', 'hello', 'hellohello', 'changeme', 'default', 'test', 'guest',
+  'devspeak', 'english', 'matkhau', 'anhyeuem', 'emyeuanh', 'yeuem', 'iloveu', 'vietnam', 'hanoi', 'saigon',
+]);
+
+const LEET_LETTERS: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '9': 'g', '@': 'a', '$': 's', '!': 'i', '|': 'l', '+': 't' };
+
+const lettersOf = (password: string): string =>
+  [...password.toLowerCase()].map((char) => LEET_LETTERS[char] ?? char).filter((char) => /\p{L}/u.test(char)).join('');
+
+/** Longest first, so "qwertyuiop" goes before "qwerty" can split it. */
+const COMMON_BY_LENGTH = [...COMMON_WORDS].sort((a, b) => b.length - a.length);
+const MIN_OWN_LETTERS = 4;
+
+/** Common words removed, fewer than 4 letters of its own are left: a common word with digits and symbols around it. */
+const isCommon = (password: string): boolean => {
+  const own = COMMON_BY_LENGTH.reduce((letters, word) => letters.replaceAll(word, ''), lettersOf(password));
+  return own.length < MIN_OWN_LETTERS;
+};
+
+/** Four of the same character, or four in a row up or down: "aaaa", "1234", "dcba". */
+const RUN_LENGTH = 4;
+
+const hasRun = (password: string): boolean => {
+  const codes = [...password.toLowerCase()].map((char) => char.codePointAt(0) ?? 0);
+  return codes.slice(0, Math.max(0, codes.length - RUN_LENGTH + 1)).some((_, start) => {
+    const steps = codes.slice(start + 1, start + RUN_LENGTH).map((code, index) => code - (codes[start + index] ?? 0));
+    return [0, 1, -1].some((step) => steps.every((difference) => difference === step));
+  });
+};
+
+const RULE_BROKEN: Record<PasswordRule, (password: string, username: string) => boolean> = {
+  length: (password) => !isTextOfLength(password, PASSWORD_MIN, PASSWORD_MAX),
+  lower: (password) => !/\p{Ll}/u.test(password),
+  upper: (password) => !/\p{Lu}/u.test(password),
+  digit: (password) => !/\p{Nd}/u.test(password),
+  symbol: (password) => !/[^\p{L}\p{Nd}\s]/u.test(password),
+  username: (password, username) => username.length >= 3 && password.toLowerCase().includes(username.toLowerCase()),
+  common: isCommon,
+  pattern: hasRun,
+};
+
+/** Every rule a new password breaks, for the checklist under the field. Empty means it is strong enough. */
+export const passwordProblems = (password: string, username: string): PasswordRule[] => {
+  const normalized = password.normalize('NFC');
+  const name = username.trim();
+  return PASSWORD_RULES.filter((rule) => RULE_BROKEN[rule](normalized, name));
+};
+
+/**
+ * A new password: sign-up, reset and change. Logging in never runs this, so a password
+ * set under older rules still works. Normalized first, so the same password typed on a
+ * phone and a PC gives the same hash.
+ */
+export function checkPassword(input: unknown, username: string): Check<string> {
   if (typeof input !== 'string') return refused('badPassword');
   const password = input.normalize('NFC');
-  return isTextOfLength(password, 10, 128) ? passed(password) : refused('badPassword');
+  return passwordProblems(password, username).length === 0 ? passed(password) : refused('badPassword');
 }
 
 const cleanName = (value: unknown): string | null => {

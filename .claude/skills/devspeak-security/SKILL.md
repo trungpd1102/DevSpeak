@@ -43,9 +43,12 @@ skill checks the DevSpeak-specific rules below.
       stored string, not assumed.
 - [ ] Compare with `crypto.timingSafeEqual`. Unknown username still runs one
       hash against the fixed dummy.
-- [ ] Password normalised to NFC before hashing; 10 to 128 characters; no
-      composition rules; never logged, never echoed back, never in an error
-      message.
+- [ ] Password normalised to NFC before hashing. New passwords (sign-up,
+      reset, change) pass `checkPassword` in `src/shared/validate.ts`, on the
+      server as well as the app: 12 to 128 characters, lower, upper, digit and
+      symbol, not the username, not a common word (look-alikes undone), no
+      runs like `aaaa` or `1234`. Login never applies these rules. Never
+      logged, never echoed back, never in an error message.
 - [ ] Invite and reset codes: 12 characters from the no-look-alike alphabet,
       generated with `crypto.randomBytes`, stored as SHA-256 only, single use,
       expiry checked against the clock (TTL alone is not enough).

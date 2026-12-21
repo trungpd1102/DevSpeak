@@ -6,7 +6,7 @@ import { changePassword, login, logoutAll, reset, signup } from '../src/usecases
 import { deleteCard, getCards, putCard } from '../src/usecases/cards.ts';
 import { localWorld, type LocalWorld } from './local.ts';
 
-const PASSWORD = 'correct horse battery';
+const PASSWORD = 'Correct-Horse-Battery-9';
 const MINUTE = 60_000;
 const errorOf = (check: { ok: true } | { ok: false; error: string }) => (check.ok ? null : check.error);
 
@@ -96,7 +96,7 @@ describe('on DynamoDB Local: accounts', () => {
     assert.equal((await deps().users.get('changer'))?.failedCount, 0);
 
     // When
-    const changed = await changePassword(laptop, { currentPassword: PASSWORD, newPassword: 'a brand new secret', deviceName: 'Laptop' }, deps());
+    const changed = await changePassword(laptop, { currentPassword: PASSWORD, newPassword: 'A-Brand-New-Secret-7', deviceName: 'Laptop' }, deps());
 
     // Then
     assert.equal((await getProfile(tokenOf(changed), deps())).ok, true);
@@ -108,7 +108,7 @@ describe('on DynamoDB Local: accounts', () => {
     await addInvite(deps(), 'GGGGGGGGGGGG');
     await signup(signupBody('GGGGGGGGGGGG', 'forgot'), deps());
     await deps().users.setResetCode('forgot', sha256('HHHHHHHHHHHH'), new Date(deps().clock().getTime() + 60 * MINUTE).toISOString());
-    const body = { username: 'forgot', code: 'HHHHHHHHHHHH', newPassword: 'another new secret', deviceName: 'Laptop' };
+    const body = { username: 'forgot', code: 'HHHHHHHHHHHH', newPassword: 'Another-New-Secret-7', deviceName: 'Laptop' };
 
     // When
     const first = await reset(body, deps());

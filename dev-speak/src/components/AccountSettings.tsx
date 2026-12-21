@@ -7,7 +7,7 @@ import { useT, type Dict } from '../i18n';
 import type { ApiError } from '../lib/api';
 import { hasErrors, passwordErrors, type FieldErrors, type PasswordForm } from '../lib/auth';
 import { useStore, type SyncStatus } from '../lib/store';
-import { errorText } from './auth';
+import { errorText, PasswordChecklist } from './auth';
 import { Button, Card, Choices, Field, layout, Notice, Segments, T } from './ui';
 
 /** The profile, sync and account parts of D05, shown once logged in. */
@@ -77,7 +77,7 @@ export function SyncCard() {
 
 const EMPTY_PASSWORD: PasswordForm = { currentPassword: '', password: '', repeat: '' };
 
-function PasswordChange({ onClose }: { onClose: () => void }) {
+function PasswordChange({ username, onClose }: { username: string; onClose: () => void }) {
   const { changePassword } = useStore();
   const t = useT();
   const [form, setForm] = useState(EMPTY_PASSWORD);
@@ -88,7 +88,7 @@ function PasswordChange({ onClose }: { onClose: () => void }) {
   const secureLabels = { show: t.auth.showPassword, hide: t.auth.hidePassword };
 
   const submit = async () => {
-    const found = passwordErrors(form);
+    const found = passwordErrors(form, username);
     setErrors(found);
     if (hasErrors(found)) return;
     const result = await changePassword(form);
@@ -105,6 +105,7 @@ function PasswordChange({ onClose }: { onClose: () => void }) {
     <View style={layout.stack}>
       <Field label={t.auth.currentPassword} value={form.currentPassword} onChangeText={set('currentPassword')} secure secureLabels={secureLabels} autoComplete="current-password" error={errorText(t, errors.currentPassword)} />
       <Field label={t.auth.newPassword} value={form.password} onChangeText={set('password')} hint={t.auth.passwordHint} secure secureLabels={secureLabels} autoComplete="new-password" error={errorText(t, errors.password)} />
+      <PasswordChecklist password={form.password} username={username} />
       <Field label={t.auth.repeatPassword} value={form.repeat} onChangeText={set('repeat')} secure secureLabels={secureLabels} autoComplete="new-password" onSubmit={submit} error={errorText(t, errors.repeat)} />
       {serverError ? <Notice>{errorText(t, serverError) ?? ''}</Notice> : null}
       <View style={layout.wrapRow}>
@@ -166,7 +167,7 @@ export function AccountCard() {
     <Card>
       <T variant="label">{t.settings.account}</T>
       <T variant="small" tone="muted">{t.settings.loggedInAs(account.username)}</T>
-      {panel === 'password' ? <PasswordChange onClose={() => setPanel('none')} /> : null}
+      {panel === 'password' ? <PasswordChange username={account.username} onClose={() => setPanel('none')} /> : null}
       {panel === 'delete' ? <AccountDeletion onClose={() => setPanel('none')} /> : null}
       {panel === 'logout' || panel === 'logoutAll' ? (
         <View style={layout.stack}>

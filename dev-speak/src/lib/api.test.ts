@@ -22,7 +22,7 @@ describe('given a server that answers a login', () => {
     const { api, sent } = server(200, JSON.stringify({ token: 'trung.secret', profile: PROFILE }));
 
     // When
-    const result = await login(api, { username: 'trung', password: 'correct horse battery', deviceName: 'Web browser' });
+    const result = await login(api, { username: 'trung', password: 'Correct-Horse-Battery-9', deviceName: 'Web browser' });
 
     // Then
     assert.deepEqual(result, { ok: true, value: { token: 'trung.secret', profile: PROFILE } });

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { AuthFrame, errorText } from '../components/auth';
+import { AuthFrame, errorText, PasswordChecklist } from '../components/auth';
 import { Button, Field, Notice, T } from '../components/ui';
 import { useT } from '../i18n';
 import { signup, type ApiError } from '../lib/api';
@@ -60,6 +60,7 @@ export default function SignupScreen() {
         autoComplete="new-password"
         error={errorText(t, errors.password)}
       />
+      <PasswordChecklist password={form.password} username={form.username} />
       <Field
         label={t.auth.repeatPassword}
         value={form.repeat}

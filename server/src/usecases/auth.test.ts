@@ -91,6 +91,14 @@ describe('given an invite code', () => {
     assert.equal(errorOf(result), 'badInvite');
   });
 
+  it('a_long_password_of_plain_words_is_refused', async () => {
+    const deps = world();
+
+    const result = await signup({ ...signupBody(await invite(deps)), password: 'correct horse battery' }, deps);
+
+    assert.equal(errorOf(result), 'badPassword');
+  });
+
   it('a_short_password_is_refused_before_anything_is_stored', async () => {
     // Given
     const deps = world();
@@ -241,12 +249,24 @@ describe('given two signed-in devices', () => {
     const { deps, phone, laptop } = await twoDevices();
 
     // When
-    const result = await changePassword(phone, { currentPassword: PASSWORD, newPassword: 'a brand new secret', deviceName: 'Pixel' }, deps);
+    const result = await changePassword(phone, { currentPassword: PASSWORD, newPassword: 'A-Brand-New-Secret-7', deviceName: 'Pixel' }, deps);
 
     // Then
     assert.equal(await isSignedIn(deps, valueOf(result).token), true);
     assert.equal(await isSignedIn(deps, laptop), false);
-    assert.equal((await login(loginBody('a brand new secret'), deps)).ok, true);
+    assert.equal((await login(loginBody('A-Brand-New-Secret-7'), deps)).ok, true);
+  });
+
+  it('a_new_password_with_the_username_in_it_is_refused', async () => {
+    // Given
+    const { deps, phone } = await twoDevices();
+
+    // When
+    const result = await changePassword(phone, { currentPassword: PASSWORD, newPassword: 'Trung-Is-Here-2026!', deviceName: 'Pixel' }, deps);
+
+    // Then
+    assert.equal(errorOf(result), 'badPassword');
+    assert.equal((await login(loginBody(PASSWORD), deps)).ok, true);
   });
 
   it('a_wrong_current_password_changes_nothing_and_counts_as_a_failure', async () => {
@@ -254,7 +274,7 @@ describe('given two signed-in devices', () => {
     const { deps, phone, laptop } = await twoDevices();
 
     // When
-    const result = await changePassword(phone, { currentPassword: 'not my password', newPassword: 'a brand new secret', deviceName: 'Pixel' }, deps);
+    const result = await changePassword(phone, { currentPassword: 'not my password', newPassword: 'A-Brand-New-Secret-7', deviceName: 'Pixel' }, deps);
 
     // Then
     assert.equal(errorOf(result), 'badLogin');
@@ -316,7 +336,7 @@ describe('given a reset code from the owner', () => {
     return { deps, phone, code };
   };
 
-  const resetBody = (code: string) => ({ username: 'trung', code, newPassword: 'a brand new secret', deviceName: 'Laptop' });
+  const resetBody = (code: string) => ({ username: 'trung', code, newPassword: 'A-Brand-New-Secret-7', deviceName: 'Laptop' });
 
   it('it_sets_a_new_password_and_ends_other_sessions', async () => {
     // Given
@@ -328,7 +348,7 @@ describe('given a reset code from the owner', () => {
     // Then
     assert.equal(await isSignedIn(deps, valueOf(result).token), true);
     assert.equal(await isSignedIn(deps, phone), false);
-    assert.equal((await login(loginBody('a brand new secret'), deps)).ok, true);
+    assert.equal((await login(loginBody('A-Brand-New-Secret-7'), deps)).ok, true);
   });
 
   it('it_works_only_once', async () => {

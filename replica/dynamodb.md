@@ -175,7 +175,7 @@ DynamoDB enforces only the keys. The rest is kept honest in three places:
 | field | rule |
 | --- | --- |
 | `username` | `^[a-z0-9_]{3,30}$` after lower-casing; `shared` is reserved, because it owns the built-in cards |
-| `password` | 10 to 128 characters after Unicode NFC normalization |
+| `password` | after Unicode NFC normalization: 12 to 128 characters, lower, upper, digit and symbol, not the username, not a common password, no runs (`passwordProblems` in `src/shared/validate.ts`); new passwords only |
 | `displayName` | 1 to 40 characters after trimming; no control characters |
 | `goal` | one of `interview`, `clientCalls`, `standupReview`, `dailyChat` |
 | `lang` | `vi` or `en` |

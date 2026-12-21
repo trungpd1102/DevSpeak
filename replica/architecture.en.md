@@ -327,7 +327,7 @@ Arrives in phase 2, together with sync. Until then the app works without an acco
 | field | rule |
 | --- | --- |
 | Username | 3 to 30 characters: a to z, 0 to 9 and `_`; stored in lower case; can't be changed |
-| Password | 10 to 128 characters, any characters, no rules about mixing letters and digits (OWASP's advice); entered twice at sign-up |
+| Password | 12 to 128 characters with a lowercase letter, an uppercase letter, a digit and a symbol; not containing the username; not a common password (look-alikes such as `P@ssw0rd` count); no runs like `aaaa` or `1234`. The owner chose these rules over OWASP's length-only advice on 2026-12-21. Entered twice at sign-up; the form ticks each rule as it is met. Passwords set before the change still log in |
 | Display name | 1 to 40 characters, shown in the app only |
 
 **Storing passwords:** the request was "encrypted passwords". Passwords are hashed, not encrypted: a hash can't be turned back into the password, so not even the owner, with full access to the database, can read them.

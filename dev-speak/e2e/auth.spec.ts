@@ -8,7 +8,7 @@ import { expect, newDevice, openCards, playRound, test } from './app';
  * Every test makes its own account, so runs never collide.
  */
 
-const PASSWORD = 'correct horse battery';
+const PASSWORD = 'Correct-Horse-Battery-9';
 const run = promisify(execFile);
 
 /** The owner's command, as the owner would run it. */
@@ -78,6 +78,43 @@ test.describe('given an invite code', () => {
 
     // Then
     await expect(page.getByText('This invite code is not valid or was already used.')).toBeVisible();
+  });
+});
+
+test.describe('given the sign-up form', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/signup');
+    await page.getByRole('textbox', { name: 'Username' }).fill('trung');
+  });
+
+  test('a_weak_password_is_refused_with_the_missing_rules_shown', async ({ page }) => {
+    // Given
+    await page.getByRole('textbox', { name: 'Invite code' }).fill('ZZ10-Q0CA-NEAM');
+    await page.getByRole('textbox', { name: 'Display name' }).fill('Trung');
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('correct horse battery');
+    await page.getByRole('textbox', { name: 'Repeat the password' }).fill('correct horse battery');
+
+    // When
+    await page.getByRole('button', { name: 'Sign up' }).click();
+
+    // Then
+    await expect(page.getByText('This password is too weak. Check the list below.')).toBeVisible();
+    await expect(page.getByLabel('an uppercase letter: missing')).toBeVisible();
+    await expect(page.getByLabel('a digit: missing')).toBeVisible();
+    await expect(page.getByLabel('12 to 128 characters: done')).toBeVisible();
+  });
+
+  test('every_rule_is_ticked_for_a_strong_password', async ({ page }) => {
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill(PASSWORD);
+
+    await expect(page.getByLabel(/: missing$/)).toHaveCount(0);
+    await expect(page.getByLabel(/: done$/)).toHaveCount(8);
+  });
+
+  test('a_password_with_the_username_misses_that_rule', async ({ page }) => {
+    await page.getByRole('textbox', { name: 'Password', exact: true }).fill('Trung-Is-Here-2026!');
+
+    await expect(page.getByLabel('not your username: missing')).toBeVisible();
   });
 });
 

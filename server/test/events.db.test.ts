@@ -9,7 +9,7 @@ import { getEvents, postEvents } from '../src/usecases/events.ts';
 import { putReminder } from '../src/usecases/reminders.ts';
 import { localWorld, type LocalWorld } from './local.ts';
 
-const PASSWORD = 'correct horse battery';
+const PASSWORD = 'Correct-Horse-Battery-9';
 
 const practice = (deps: LocalWorld, id: string) => ({
   id,

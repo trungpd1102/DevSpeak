@@ -11,7 +11,7 @@ import type { Deps } from './common.ts';
 export const START = new Date('2026-12-18T12:00:00.000Z');
 export const MINUTE = 60_000;
 export const DAY = 24 * 60 * MINUTE;
-export const PASSWORD = 'correct horse battery';
+export const PASSWORD = 'Correct-Horse-Battery-9';
 
 export type World = Deps & { tables: MemoryStores['tables']; advance: (ms: number) => void };
 

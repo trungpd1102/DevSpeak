@@ -14,13 +14,16 @@ const DEVICE_NAMES: Record<string, string> = { web: 'Web browser', android: 'And
 
 export const deviceNameOf = (platform: string): string => DEVICE_NAMES[platform] ?? 'Device';
 
+/** Checked only on this device: the two passwords differ, or a field is empty. */
+export type FormError = 'mismatch' | 'required';
+
 /** A form's errors by field; a missing key means the field is fine. */
-export type FieldErrors<F extends string> = Partial<Record<F, ErrorCode | 'mismatch'>>;
+export type FieldErrors<F extends string> = Partial<Record<F, ErrorCode | FormError>>;
 
 const errorOf = <T>(check: { ok: true; value: T } | { ok: false; error: ErrorCode }): ErrorCode | undefined =>
   check.ok ? undefined : check.error;
 
-const withoutClean = <F extends string>(errors: Record<F, ErrorCode | 'mismatch' | undefined>): FieldErrors<F> =>
+const withoutClean = <F extends string>(errors: Record<F, ErrorCode | FormError | undefined>): FieldErrors<F> =>
   Object.fromEntries(Object.entries(errors).filter(([, error]) => error !== undefined)) as FieldErrors<F>; // entries of a Record keep its keys
 
 export type LoginForm = { username: string; password: string };
@@ -30,11 +33,11 @@ export type PasswordForm = { currentPassword: string; password: string; repeat: 
 
 const repeatError = (password: string, repeat: string): 'mismatch' | undefined => (password === repeat ? undefined : 'mismatch');
 
-/** A login only needs both fields filled; the server says whether they match. */
+/** A login only needs both fields filled; the server says whether they match. Old passwords from before the stricter rules still log in. */
 export const loginErrors = (form: LoginForm): FieldErrors<keyof LoginForm> =>
   withoutClean({
     username: errorOf(checkUsername(form.username.trim())),
-    password: form.password === '' ? 'badPassword' : undefined,
+    password: form.password === '' ? 'required' : undefined,
   });
 
 export const signupErrors = (form: SignupForm): FieldErrors<keyof SignupForm> =>
@@ -42,7 +45,7 @@ export const signupErrors = (form: SignupForm): FieldErrors<keyof SignupForm> =>
     inviteCode: errorOf(checkCode(form.inviteCode.trim())),
     username: errorOf(checkUsername(form.username.trim())),
     displayName: errorOf(checkName(form.displayName)),
-    password: errorOf(checkPassword(form.password)),
+    password: errorOf(checkPassword(form.password, form.username)),
     repeat: repeatError(form.password, form.repeat),
   });
 
@@ -50,14 +53,15 @@ export const resetErrors = (form: ResetForm): FieldErrors<keyof ResetForm> =>
   withoutClean({
     username: errorOf(checkUsername(form.username.trim())),
     code: errorOf(checkCode(form.code.trim())),
-    password: errorOf(checkPassword(form.password)),
+    password: errorOf(checkPassword(form.password, form.username)),
     repeat: repeatError(form.password, form.repeat),
   });
 
-export const passwordErrors = (form: PasswordForm): FieldErrors<keyof PasswordForm> =>
+/** `username`: the account's, so the new password can't contain it. */
+export const passwordErrors = (form: PasswordForm, username: string): FieldErrors<keyof PasswordForm> =>
   withoutClean({
-    currentPassword: form.currentPassword === '' ? 'badPassword' : undefined,
-    password: errorOf(checkPassword(form.password)),
+    currentPassword: form.currentPassword === '' ? 'required' : undefined,
+    password: errorOf(checkPassword(form.password, username)),
     repeat: repeatError(form.password, form.repeat),
   });
 

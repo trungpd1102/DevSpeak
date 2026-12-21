@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkBatch, checkCard, checkCode, checkEvent, checkName, checkPassword, checkProfile, checkReminder, checkUsername } from './validate.ts';
+import { checkBatch, checkCard, checkCode, checkEvent, checkName, checkPassword, checkProfile, checkReminder, checkUsername, passwordProblems, type PasswordRule } from './validate.ts';
 
 const NOW = new Date('2026-12-18T12:00:00.000Z');
 const minutesFromNow = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000).toISOString();
@@ -23,31 +23,60 @@ describe('username', () => {
   });
 });
 
-describe('password', () => {
-  it('of_10_characters_is_accepted', () => {
-    assert.equal(checkPassword('a'.repeat(10)).ok, true);
+describe('given a new password', () => {
+  const STRONG = 'Correct-Horse-Battery-9';
+
+  it('a_long_mixed_password_is_accepted', () => {
+    assert.deepEqual(checkPassword(STRONG, 'trung'), { ok: true, value: STRONG });
   });
 
-  ['a'.repeat(9), 'a'.repeat(129), null].forEach((input) => {
-    it(`outside_10_to_128_characters_is_refused (${String(input).length})`, () => {
-      assert.equal(errorOf(checkPassword(input)), 'badPassword');
-    });
-  });
-
-  it('counts_vietnamese_letters_as_one_character_each', () => {
-    assert.equal(checkPassword('mậtkhẩuđẹp').ok, true);
+  it('vietnamese_letters_count_as_lower_and_upper_case_letters', () => {
+    assert.deepEqual(passwordProblems('Mật-Khẩu-Của-Tôi-9', 'trung'), []);
   });
 
   it('typed_composed_or_decomposed_is_the_same_password', () => {
     // Given
-    const composed = 'mật khẩu của tôi';
+    const composed = 'Mật khẩu của tôi #9';
     const decomposed = composed.normalize('NFD');
 
     // When
-    const [fromPhone, fromPc] = [checkPassword(composed), checkPassword(decomposed)];
+    const [fromPhone, fromPc] = [checkPassword(composed, 'trung'), checkPassword(decomposed, 'trung')];
 
     // Then
     assert.deepEqual(fromPhone, fromPc);
+  });
+
+  it('something_that_is_not_text_is_refused', () => {
+    assert.equal(errorOf(checkPassword(null, 'trung')), 'badPassword');
+  });
+
+  const broken: [string, string, PasswordRule][] = [
+    ['eleven char', 'Abcxyz-9Qrt'.slice(0, 11), 'length'],
+    ['129 characters', `Aa1-${'xyzw'.repeat(32)}`.slice(0, 129), 'length'],
+    ['no lowercase letter', 'CORRECT-HORSE-9', 'lower'],
+    ['no uppercase letter', 'correct-horse-9', 'upper'],
+    ['no digit', 'Correct-Horse-Battery', 'digit'],
+    ['no symbol', 'CorrectHorse9Battery', 'symbol'],
+    ['the username inside', 'My-Name-Is-Trung-9', 'username'],
+    ['a common word with look-alikes', 'P@ssw0rd-2026!', 'common'],
+    ['a keyboard row', 'Qwerty-9-Qwerty!', 'common'],
+    ['four of one character', 'Corrrrect-Horse-9', 'pattern'],
+    ['a counting run', 'Horse-Battery-1234', 'pattern'],
+    ['a backwards run', 'Horse-Battery-Dcba-9', 'pattern'],
+  ];
+  broken.forEach(([name, password, rule]) => {
+    it(`${name.replaceAll(' ', '_')}_breaks_the_${rule}_rule`, () => {
+      assert.equal(passwordProblems(password, 'trung').includes(rule), true);
+      assert.equal(errorOf(checkPassword(password, 'trung')), 'badPassword');
+    });
+  });
+
+  it('a_common_word_inside_a_longer_password_is_fine', () => {
+    assert.deepEqual(passwordProblems('Passage-Of-Time-9', 'trung'), []);
+  });
+
+  it('an_empty_password_breaks_every_rule_but_username_and_pattern', () => {
+    assert.deepEqual(passwordProblems('', 'trung'), ['length', 'lower', 'upper', 'digit', 'symbol', 'common']);
   });
 });
 

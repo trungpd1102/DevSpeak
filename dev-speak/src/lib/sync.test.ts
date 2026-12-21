@@ -54,7 +54,7 @@ type Device = { read: () => AppState; sync: () => ReturnType<typeof runSync>; to
 
 async function device(api: Api, deps: Deps, username: string, deviceId: string, start: AppState = emptyState('en')): Promise<Device> {
   const isNew = (await deps.users.get(username)) === null;
-  const body = { username, password: 'correct horse battery', deviceName: 'Test device' };
+  const body = { username, password: 'Correct-Horse-Battery-9', deviceName: 'Test device' };
   const session = isNew
     ? await signup(api, { ...body, inviteCode: await inviteCode(deps), displayName: 'Trung', lang: 'en' })
     : await import('./api.ts').then(({ login }) => login(api, body));

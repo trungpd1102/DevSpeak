@@ -23,7 +23,7 @@ export async function signup(body: unknown, deps: Deps): Promise<Check<SessionRe
   const input = all([
     checkCode(body.inviteCode),
     checkUsername(body.username),
-    checkPassword(body.password),
+    checkPassword(body.password, typeof body.username === 'string' ? body.username : ''),
     checkName(body.displayName),
     checkName(body.deviceName),
     checkLang(body.lang),
@@ -110,7 +110,7 @@ export async function changePassword(token: unknown, body: unknown, deps: Deps):
   const caller = await authenticate(token, deps);
   if (!caller.ok) return caller;
   if (!isRecord(body)) return refused('badRequest');
-  const input = all([checkPassword(body.newPassword), checkName(body.deviceName)]);
+  const input = all([checkPassword(body.newPassword, caller.value.username), checkName(body.deviceName)]);
   if (!input.ok) return input;
   if (!isText(body.currentPassword, MAX_LOGIN_PASSWORD)) return refused('badLogin');
   const [newPassword, deviceName] = input.value;
@@ -141,7 +141,7 @@ const hasLiveCode = (user: UserRow, codeHash: string, now: Date): boolean =>
 /** With a code from the owner. Wrong codes count as failed logins; the code works once. */
 export async function reset(body: unknown, deps: Deps): Promise<Check<SessionResult>> {
   if (!isRecord(body)) return refused('badRequest');
-  const input = all([checkPassword(body.newPassword), checkName(body.deviceName)]);
+  const input = all([checkPassword(body.newPassword, typeof body.username === 'string' ? body.username : ''), checkName(body.deviceName)]);
   if (!input.ok) return input;
   const username = checkUsername(body.username);
   const code = checkCode(body.code);
