@@ -104,10 +104,14 @@ Tuần 1, mã dùng chung và sự kiện:
 
 Tuần 2, logic máy chủ chưa cần AWS:
 
-4. [ ] `server/` có `package.json` riêng (Node 22, TypeScript, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`). Hàm xử lý là hàm thường: `signup`, `login`, `logout`, `logoutAll`, `changePassword`, `reset`, `getProfile`, `putProfile`, `deleteAccount`, `getCards`, `putCard`, `deleteCard`, `postEvents`, `getEvents`, `putReminder`, `deleteReminder`.
-5. [ ] `server/lib/password.ts`: `hashPassword`, `verifyPassword` với scrypt N=2^17; `server/lib/token.ts`. Kiểm thử: sai mật khẩu thì trượt, chuỗi lưu tách được, tham số cũ được báo.
-6. [ ] DynamoDB Local trong Docker; kiểm thử `appendBatch` (id lô trùng thì trả "đã nhận rồi"; hai bên ghi đua nhau ra số liên tiếp), tải về (đọc tới bộ đếm), xóa tài khoản (không còn gì của tên đăng nhập đó ở bảng nào).
-7. [ ] Lớp bọc Lambda: sự kiện function URL → hàm xử lý → JSON, mã lỗi, giới hạn 64 KB, CORS.
+4. [x] `server/` có `package.json` riêng (Node 22, TypeScript, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`). Hàm xử lý là hàm thường: `signup`, `login`, `logout`, `logoutAll`, `changePassword`, `reset`, `getProfile`, `putProfile`, `deleteAccount`, `getCards`, `putCard`, `deleteCard`, `postEvents`, `getEvents`, `putReminder`, `deleteReminder`.
+   Xong 2026-12-21, theo bố cục lục giác: `src/domain`, `ports/stores.ts`, `usecases/`, `adapters/memory` và `adapters/dynamodb`, `entry/http`. `tsconfig.json` của máy chủ gộp thẳng `dev-speak/src/shared`, nên app và máy chủ không lệch nhau. Cả 16 use case đều có kiểm thử trên kho nhớ trong bộ nhớ, với đồng hồ do kiểm thử tự dịch.
+5. [x] `server/lib/password.ts`: `hashPassword`, `verifyPassword` với scrypt N=2^17; `server/lib/token.ts`. Kiểm thử: sai mật khẩu thì trượt, chuỗi lưu tách được, tham số cũ được báo.
+   Xong 2026-12-21, là `domain/password.ts` (`makeHasher`) và `domain/secrets.ts` (token, mã, SHA-256). Kiểm thử chạy với N=2^10, kèm một bài xác nhận chi phí thật ghi `scrypt$17$8$1$`. Mã dùng bảng chữ Crockford; `checkCode` đọc O/I/L thành 0/1/1.
+6. [x] DynamoDB Local trong Docker; kiểm thử `appendBatch` (id lô trùng thì trả "đã nhận rồi"; hai bên ghi đua nhau ra số liên tiếp), tải về (đọc tới bộ đếm), xóa tài khoản (không còn gì của tên đăng nhập đó ở bảng nào).
+   Xong 2026-12-21: `npm run db:start`, rồi `npm run test:db` (15 bài, mỗi tệp dùng bộ bảng riêng). Ba bên ghi đua nhau nhận 1, 2, 3; sáu bên cùng lúc chạm giới hạn 3 lần thử lại và một số nhận `busy`, đúng thiết kế.
+7. [x] Lớp bọc Lambda: sự kiện function URL → hàm xử lý → JSON, mã lỗi, giới hạn 64 KB, CORS.
+   Xong 2026-12-21. `entry/http/router.ts` và `lambda.ts`; origin được phép lấy từ `WEB_ORIGIN`, stage từ `STAGE`. 11 bài kiểm thử, gồm cả việc dòng log không bao giờ chứa nội dung, token, tên hay mã.
 
 Tuần 3, đưa lên AWS:
 

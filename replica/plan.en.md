@@ -106,10 +106,14 @@ Week 1, shared code and events:
 
 Week 2, server logic without AWS:
 
-4. [ ] `server/` with its own `package.json` (Node 22, TypeScript, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`). Handlers as plain functions: `signup`, `login`, `logout`, `logoutAll`, `changePassword`, `reset`, `getProfile`, `putProfile`, `deleteAccount`, `getCards`, `putCard`, `deleteCard`, `postEvents`, `getEvents`, `putReminder`, `deleteReminder`.
-5. [ ] `server/lib/password.ts`: `hashPassword`, `verifyPassword` with scrypt N=2^17; `server/lib/token.ts`. Tests: wrong password fails, stored format parses, old parameters are reported.
-6. [ ] DynamoDB Local in Docker; tests for `appendBatch` (duplicate batch id answers "already received"; two writers racing produce consecutive numbers), download (reads up to the counter), account deletion (nothing left for that username in any table).
-7. [ ] Lambda wrapper: function URL event → handler → JSON, error codes, 64 KB limit, CORS.
+4. [x] `server/` with its own `package.json` (Node 22, TypeScript, `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb`). Handlers as plain functions: `signup`, `login`, `logout`, `logoutAll`, `changePassword`, `reset`, `getProfile`, `putProfile`, `deleteAccount`, `getCards`, `putCard`, `deleteCard`, `postEvents`, `getEvents`, `putReminder`, `deleteReminder`.
+   Done 2026-12-21, in the hexagonal layout: `src/domain`, `ports/stores.ts`, `usecases/`, `adapters/memory` and `adapters/dynamodb`, `entry/http`. The server's `tsconfig.json` includes `dev-speak/src/shared` directly, so app and server can't drift. All 16 use cases are tested against the memory stores, with a clock the tests move by hand.
+5. [x] `server/lib/password.ts`: `hashPassword`, `verifyPassword` with scrypt N=2^17; `server/lib/token.ts`. Tests: wrong password fails, stored format parses, old parameters are reported.
+   Done 2026-12-21 as `domain/password.ts` (`makeHasher`) and `domain/secrets.ts` (tokens, codes, SHA-256). Tests run at N=2^10, with one check that the real cost writes `scrypt$17$8$1$`. Codes use Crockford's alphabet; `checkCode` reads O/I/L as 0/1/1.
+6. [x] DynamoDB Local in Docker; tests for `appendBatch` (duplicate batch id answers "already received"; two writers racing produce consecutive numbers), download (reads up to the counter), account deletion (nothing left for that username in any table).
+   Done 2026-12-21: `npm run db:start`, then `npm run test:db` (15 tests, each file on its own set of tables). Three writers racing get 1, 2, 3; six at once hit the 3-retry limit and some answer `busy`, as designed.
+7. [x] Lambda wrapper: function URL event → handler → JSON, error codes, 64 KB limit, CORS.
+   Done 2026-12-21. `entry/http/router.ts` and `lambda.ts`; the allowed origin comes from `WEB_ORIGIN`, the stage from `STAGE`. 11 tests, including that a log line never carries a body, token, name or code.
 
 Week 3, into AWS:
 
