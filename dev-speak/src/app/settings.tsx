@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AccountCard, LoginCard, ProfileCard, SyncCard } from '../components/AccountSettings';
 import { ThemePicker } from '../components/ThemePicker';
 import { Button, Card, Field, Notice, Screen, Segments, T } from '../components/ui';
 import { LANGS, useT, type Lang } from '../i18n';
@@ -16,9 +17,9 @@ const SIZE_OPTIONS = ROUND_SIZES.map((size) => ({ value: String(size), label: St
 
 type ExportStatus = 'idle' | 'done' | 'failed';
 
-/** D05, device part. The profile, sync and account parts arrive with login in M2. */
+/** D05. The profile, sync and account cards appear once logged in; the rest is this device's. */
 export default function SettingsScreen() {
-  const { srs, days, paused, myCards, recordings, settings, updateSettings } = useStore();
+  const { srs, days, paused, myCards, recordings, settings, account, updateSettings } = useStore();
   const t = useT();
   const [reminder, setReminder] = useState(settings.reminderAt ?? '');
   const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
@@ -51,6 +52,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen hasHeader>
+      {account === null ? <LoginCard /> : <SyncCard />}
+      {account === null ? null : <ProfileCard />}
       <Card>
         <T variant="label">{t.common.language}</T>
         <Segments<Lang> label={t.common.language} options={LANG_OPTIONS} value={settings.lang} onChange={(lang) => updateSettings({ lang })} />
@@ -85,6 +88,7 @@ export default function SettingsScreen() {
         {exportStatus === 'done' ? <T variant="small" tone="good" accessibilityLiveRegion="polite">{t.settings.exported}</T> : null}
         {exportStatus === 'failed' ? <Notice>{t.settings.exportError}</Notice> : null}
       </Card>
+      {account === null ? null : <AccountCard />}
     </Screen>
   );
 }

@@ -74,3 +74,27 @@ describe('given a save whose core is unreadable', () => {
     assert.equal(readSave({ ...m1Save, srs: 'broken' }, 'en'), null);
   });
 });
+
+describe('given a save from before accounts could sync', () => {
+  it('sync_starts_from_the_beginning_and_there_is_no_profile', () => {
+    const state = readSave({ ...m1Save, account: { username: 'trung', deviceId: 'device-1' } }, 'en');
+
+    assert.deepEqual(state?.sync, { lastSeq: 0, cardsSince: null, pushedCardsAt: null, lastSyncAt: null, isSessionEnded: false });
+    assert.equal(state?.profile, null);
+  });
+});
+
+describe('given a save with sync progress', () => {
+  it('the_batch_number_and_times_are_kept', () => {
+    // Given
+    const sync = { lastSeq: 12, cardsSince: '2026-12-19T00:00:00.000Z', pushedCardsAt: null, lastSyncAt: '2026-12-19T01:00:00.000Z', isSessionEnded: true };
+    const profile = { displayName: 'Trung', goal: 'interview', lang: 'vi', newPerDay: 8, roundSize: 20, updatedAt: '2026-12-18T12:00:00.000Z' };
+
+    // When
+    const state = readSave({ ...m1Save, sync, profile }, 'en');
+
+    // Then
+    assert.deepEqual(state?.sync, sync);
+    assert.deepEqual(state?.profile, profile);
+  });
+});

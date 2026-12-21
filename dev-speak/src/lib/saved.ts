@@ -1,11 +1,13 @@
 import type { Lang } from '../i18n/lang.ts';
-import { EVENT_TYPES, TOPIC_IDS, type Card, type PauseMap, type PauseMark, type TopicId } from '../shared/types.ts';
+import { EVENT_TYPES, TOPIC_IDS, type Card, type PauseMap, type PauseMark, type Profile, type TopicId } from '../shared/types.ts';
 import { isRecord } from '../shared/validate.ts';
+import { isProfile } from './api.ts';
 import { LOCAL_OWNER } from './cards.ts';
 import type { LocalEvent, LocalProgress } from './events.ts';
 import type { DayMap } from './progress.ts';
 import { defaultSettings, readSettings, type DeviceSettings } from './settings.ts';
 import type { SrsMap } from './srs.ts';
+import { EMPTY_SYNC, type SyncState } from './sync.ts';
 
 export type Recording = {
   id: string;
@@ -28,6 +30,9 @@ export type AppState = {
   /** Events waiting to be sent. Stays empty while nobody is logged in. */
   outbox: LocalEvent[];
   account: Account | null;
+  /** The account's profile, a copy of the server's; null until the first login. */
+  profile: Profile | null;
+  sync: SyncState;
   recordings: Recording[];
   settings: DeviceSettings;
 };
@@ -39,6 +44,8 @@ export const emptyState = (lang: Lang): AppState => ({
   cards: [],
   outbox: [],
   account: null,
+  profile: null,
+  sync: EMPTY_SYNC,
   recordings: [],
   settings: defaultSettings(lang),
 });
@@ -94,6 +101,22 @@ const readAccount = (value: unknown): Account | null =>
     ? { username: value.username, deviceId: value.deviceId }
     : null;
 
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+const isTimeOrNull = (value: unknown): value is string | null => value === null || typeof value === 'string';
+
+/** Each field on its own, so a save from before sync existed starts from the beginning. */
+function readSync(value: unknown): SyncState {
+  if (!isRecord(value)) return EMPTY_SYNC;
+  return {
+    lastSeq: isCount(value.lastSeq) ? value.lastSeq : EMPTY_SYNC.lastSeq,
+    cardsSince: isTimeOrNull(value.cardsSince) ? value.cardsSince : EMPTY_SYNC.cardsSince,
+    pushedCardsAt: isTimeOrNull(value.pushedCardsAt) ? value.pushedCardsAt : EMPTY_SYNC.pushedCardsAt,
+    lastSyncAt: isTimeOrNull(value.lastSyncAt) ? value.lastSyncAt : EMPTY_SYNC.lastSyncAt,
+    isSessionEnded: value.isSessionEnded === true,
+  };
+}
+
 type SavedCore = { srs: SrsMap; days: DayMap; recordings: Recording[] } & Record<string, unknown>;
 
 /**
@@ -116,6 +139,8 @@ export function readSave(value: unknown, deviceLang: Lang): AppState | null {
     cards: readCards(value.cards ?? value.custom),
     outbox: readOutbox(value.outbox),
     account: readAccount(value.account),
+    profile: isProfile(value.profile) ? value.profile : null,
+    sync: readSync(value.sync),
     recordings: value.recordings,
     settings: readSettings(value.settings, deviceLang),
   };

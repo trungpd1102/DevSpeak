@@ -125,11 +125,16 @@ Tuần 3, đưa lên AWS:
 
 Tuần 4, phía app:
 
-13. [ ] `lib/auth.ts`, `lib/api.ts` (fetch kèm mã phiên, mã lỗi đổi qua `t()`), expo-secure-store trên điện thoại.
-14. [ ] D06 Đăng nhập, D07 Đăng ký, D08 Đặt lại. Lần đăng nhập đầu gửi tiến độ sẵn có thành `seed`. Phiên hết hạn chỉ dừng đồng bộ.
-15. [ ] D09 Thẻ của tôi: sửa, xóa có dấu xóa, tải về khi đồng bộ; nút "Gợi ý" làm ở bước 19.
-16. [ ] D05 thêm các trường hồ sơ, "Đồng bộ ngay", lần đồng bộ gần nhất, đổi mật khẩu, đăng xuất, đăng xuất mọi thiết bị, xóa tài khoản.
-17. [ ] Đồng bộ lúc mở, lúc xong lượt, lúc quay lại, khi bấm "Đồng bộ ngay". Giữ hàng chờ khi mất mạng; thử lại giãn dần.
+13. [x] `lib/auth.ts`, `lib/api.ts` (fetch kèm mã phiên, mã lỗi đổi qua `t()`), expo-secure-store trên điện thoại.
+   Xong 2026-12-21. `lib/api.ts` (một `request` cùng hàm có kiểu cho từng route; mất mạng là `offline`), `lib/auth.ts` (kiểm tra form, tên thiết bị, đồng bộ hồ sơ với cài đặt), `lib/session.ts` + `.web.ts` (expo-secure-store trên điện thoại, localStorage trên web). 6 + 8 test.
+14. [x] D06 Đăng nhập, D07 Đăng ký, D08 Đặt lại. Lần đăng nhập đầu gửi tiến độ sẵn có thành `seed`. Phiên hết hạn chỉ dừng đồng bộ.
+   Xong 2026-12-21: `app/login.tsx`, `signup.tsx`, `reset.tsx` cùng `components/auth.tsx` (khung có hành tinh, chữ báo lỗi). Seed được xếp hàng lúc đăng nhập đầu và gửi thành `seed-<deviceId>`. `badSession` đặt `sync.isSessionEnded`; Hôm nay và Cài đặt mời đăng nhập lại với tên điền sẵn. Chạy thử với máy chủ cục bộ (`npm run serve`): 7 test đầu-cuối trong `e2e/auth.spec.ts`.
+15. [x] D09 Thẻ của tôi: sửa, xóa có dấu xóa, tải về khi đồng bộ; nút "Gợi ý" làm ở bước 19.
+   Xong 2026-12-21: sửa tại chỗ (`CardForm`), dấu xóa gửi bằng `DELETE`, tải về gộp bằng `mergeCards`. Gợi ý chờ bước 19.
+16. [x] D05 thêm các trường hồ sơ, "Đồng bộ ngay", lần đồng bộ gần nhất, đổi mật khẩu, đăng xuất, đăng xuất mọi thiết bị, xóa tài khoản.
+   Xong 2026-12-21: `components/AccountSettings.tsx` (thẻ hồ sơ, đồng bộ, tài khoản). Đăng xuất đồng bộ trước và, khi mất mạng, nói rõ bao nhiêu thay đổi sẽ mất.
+17. [x] Đồng bộ lúc mở, lúc xong lượt, lúc quay lại, khi bấm "Đồng bộ ngay". Giữ hàng chờ khi mất mạng; thử lại giãn dần.
+   Xong 2026-12-21: `lib/sync.ts` (`runSync`: gửi sự kiện, tải sự kiện, gửi thẻ, tải thẻ, hồ sơ; bỏ qua lô của chính máy; thử lại 5 giây nhân đôi tới 10 phút) và `syncNow` trong store. 9 test, hai test là vòng hai-thiết-bị thật qua router của máy chủ trong bộ nhớ. Chưa lên AWS: cả tuần 4 chạy trên DynamoDB Local.
 18. [ ] **người dùng** Chuyển thẻ nhắc đến mức lương và Expensify thành thẻ tự thêm trước khi lên `prod`.
 19. [ ] Nút "Gợi ý" ở D09: `POST /v1/suggest` gọi Claude Haiku 5.5 qua Bedrock (`@aws-sdk/client-bedrock-runtime`, hồ sơ suy luận toàn cầu), quyền `bedrock:InvokeModel` cho đúng mô hình đó trong `template.yaml`, tối đa 30 lần mỗi ngày, ba câu để chọn. Kiểm thử với lời gọi mô hình được giả lập. **người dùng** Bật quyền dùng Claude Haiku 5.5 trong bảng điều khiển Bedrock.
 20. [ ] Đưa `prod` lên; người dùng đăng ký bằng mã mời đầu tiên; đăng nhập trên PC (web) và điện thoại (web trong Chrome); học ở máy này, thấy ở máy kia.

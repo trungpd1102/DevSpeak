@@ -55,6 +55,9 @@ function AppStack() {
       <Stack.Screen name="my-cards" options={{ title: t.myCards.title, headerBackTitle: t.myCards.back }} />
       <Stack.Screen name="round" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="settings" options={{ title: t.settings.title }} />
+      <Stack.Screen name="login" options={{ title: t.auth.login }} />
+      <Stack.Screen name="signup" options={{ title: t.auth.signup }} />
+      <Stack.Screen name="reset" options={{ title: t.auth.reset }} />
     </Stack>
   );
 }

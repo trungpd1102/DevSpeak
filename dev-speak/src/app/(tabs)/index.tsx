@@ -94,7 +94,7 @@ function TaskRow({ task }: { task: Task }) {
 }
 
 export default function TodayScreen() {
-  const { days, srs, deck, recordings } = useStore();
+  const { days, srs, deck, recordings, sync } = useStore();
   const t = useT();
   const hasStorageError = useStorageError();
   const [now, setNow] = useState(() => new Date());
@@ -108,6 +108,12 @@ export default function TodayScreen() {
   return (
     <Screen>
       {hasStorageError ? <Notice>{t.common.storageError}</Notice> : null}
+      {sync.isSessionEnded ? (
+        <View style={layout.stack}>
+          <Notice>{t.auth.sessionEnded}</Notice>
+          <Button label={t.auth.login} icon="log-in" kind="outline" onPress={() => router.push('/login')} />
+        </View>
+      ) : null}
       <View style={layout.between}>
         <T variant="small" tone="muted">{formatDate(t, now, { weekday: 'long', day: 'numeric', month: 'long' })}</T>
         <Button label={t.settings.title} icon="settings" kind="quiet" accessibilityLabel={t.settings.open} onPress={() => router.push('/settings')} />

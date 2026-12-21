@@ -125,9 +125,13 @@ npm run e2e         # end-to-end tests in Chrome
 ```
 
 - **Unit tests** sit next to the code they test (`src/lib/round.ts` → `src/lib/round.test.ts`) and run straight on Node, with no build step.
-- **End-to-end tests** start the web app on port 8081 (or reuse a running one) and drive it in your installed Chrome at a phone's size, 360 × 800. They use a fake microphone and a fake English voice, so no sound plays.
+- **End-to-end tests** start the web app on port 8081 (or reuse a running one) and drive it in your installed Chrome at a phone's size, 360 × 800. They use a fake microphone and a fake English voice, so no sound plays. The account and sync tests also start the server on port 3000 (`npm run serve` in `server/`), which needs DynamoDB Local in Docker: run `npm run db:start` in `server/` first.
 
 All three should pass before every commit.
+
+## Accounts and sync
+
+Progress, cards and the profile can follow you between devices once you log in. Sign-up is by invite code from the owner. On your own machine, the app talks to the local server (`server/README.md`); for a build, set `EXPO_PUBLIC_API_URL` to the deployed URL. Without a login everything stays on the device, as before.
 
 ## Good to know
 

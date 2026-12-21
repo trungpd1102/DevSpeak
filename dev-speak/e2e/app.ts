@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { DECK, type CardItem } from '../src/data/cards';
 
 declare global {
@@ -55,6 +55,17 @@ export const test = base.extend<Options>({
 
 export { expect };
 
+/**
+ * A second browser with nothing saved: another device. Same size, language and
+ * fake speech as the first; the caller closes it.
+ */
+export async function newDevice(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ viewport: { width: 360, height: 800 }, locale: 'en-US', permissions: ['microphone'] });
+  await context.addInitScript(installFakeSpeech, { hasVoice: true });
+  const page = await context.newPage();
+  return { context, page };
+}
+
 export type Grade = 'Again' | 'Hard' | 'Good' | 'Easy';
 
 export type RoundLog = { quizzes: number; listens: number; says: number; isDone: boolean };
@@ -96,7 +107,8 @@ async function skipQuiz(page: Page): Promise<boolean> {
 
 export async function sayAndGrade(page: Page, grade: Grade): Promise<void> {
   await flipButton(page).click();
-  const gradeButton = page.getByRole('button', { name: new RegExp(`^${grade}`) });
+  // The grade, then its interval ("Good 10 min"): a card sentence that starts with "Good" does not match.
+  const gradeButton = page.getByRole('button', { name: new RegExp(`^${grade}\\s*\\d`) });
   await gradeButton.click();
   await expect(gradeButton).toBeHidden();
 }

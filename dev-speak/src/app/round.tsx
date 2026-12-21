@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Rating } from 'ts-fsrs';
@@ -63,7 +63,7 @@ export default function RoundScreen() {
 
 function RoundRunner({ canListen }: { canListen: boolean }) {
   const params = useLocalSearchParams<Params>();
-  const { deck, srs, days, settings, gradeCard, logPractice } = useStore();
+  const { deck, srs, days, settings, gradeCard, logPractice, syncNow } = useStore();
   const t = useT();
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -85,6 +85,12 @@ function RoundRunner({ canListen }: { canListen: boolean }) {
   const [round, setRound] = useState(makeRound);
   const cardsById = useMemo(() => new Map(deck.map((card) => [card.id, card])), [deck]);
   const step = currentStep(round);
+  const isOver = step === undefined;
+
+  // The round's grades go to the server as soon as the results show.
+  useEffect(() => {
+    if (isOver) syncNow();
+  }, [isOver, syncNow]);
 
   const next = (isRecalled: boolean) => setRound((current) => nextSteps(current, isRecalled));
 

@@ -69,6 +69,24 @@ test.describe('given My cards', () => {
   });
 });
 
+test.describe('given a saved card', () => {
+  test('an_edit_is_kept_after_a_reload', async ({ page }) => {
+    // Given
+    await page.goto('/my-cards');
+    await addCard(page, 'Ship it', 'Đồng ý cho merge');
+    await page.getByRole('button', { name: 'Edit card Ship it' }).click();
+    await page.getByRole('textbox', { name: 'English sentence' }).last().fill('Ship it!');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+
+    // When
+    await page.reload();
+
+    // Then
+    await expect(savedCard(page, 'Ship it!')).toBeVisible();
+    await expect(savedCard(page, 'Ship it')).toBeHidden();
+  });
+});
+
 test.describe('given a finished round', () => {
   test('its_grades_are_still_there_after_a_reload', async ({ page }) => {
     // Given

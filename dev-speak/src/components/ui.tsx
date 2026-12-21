@@ -282,6 +282,42 @@ export function Segments<V extends string>({ label, options, value, onChange }: 
   );
 }
 
+type ChoicesProps<V extends string> = {
+  label: string;
+  options: readonly { value: V; label: string }[];
+  value: V;
+  onChange: (value: V) => void;
+};
+
+/** Like Segments, but one option a line, for labels too long to share a row. */
+export function Choices<V extends string>({ label, options, value, onChange }: ChoicesProps<V>) {
+  const colors = useColors();
+  return (
+    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {options.map((option) => {
+        const isChecked = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            onPress={() => onChange(option.value)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: isChecked }}
+            aria-checked={isChecked}
+            style={({ pressed }) => [
+              styles.choice,
+              { backgroundColor: isChecked ? colors.tint : colors.card, borderColor: isChecked ? colors.primary : colors.line },
+              pressed ? styles.pressed : null,
+            ]}
+          >
+            <Icon name={isChecked ? 'check-circle' : 'circle'} size={20} tone={isChecked ? 'primaryText' : 'muted'} />
+            <Text style={[styles.choiceLabel, { color: isChecked ? colors.primaryText : colors.text }]}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function ProgressBar({ value, label, color }: { value: number; label: string; color?: string }) {
   const colors = useColors();
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
@@ -306,32 +342,53 @@ type FieldProps = {
   multiline?: boolean;
   onSubmit?: () => void;
   editable?: boolean;
+  /** A password: hidden until the eye button shows it. `secureLabels` names that button both ways. */
+  secure?: boolean;
+  secureLabels?: { show: string; hide: string };
+  autoComplete?: ComponentProps<typeof TextInput>['autoComplete'];
 };
 
-export function Field({ label, value, onChangeText, hint, error, multiline = false, onSubmit, editable = true }: FieldProps) {
+export function Field({ label, value, onChangeText, hint, error, multiline = false, onSubmit, editable = true, secure = false, secureLabels, autoComplete }: FieldProps) {
   const colors = useColors();
+  const [isShown, setIsShown] = useState(false);
   return (
     <View style={styles.field}>
       <T variant="label">{label}</T>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        onSubmitEditing={onSubmit}
-        submitBehavior={onSubmit ? 'submit' : undefined}
-        editable={editable}
-        multiline={multiline}
-        autoCapitalize="none"
-        autoCorrect={false}
-        spellCheck={false}
-        accessibilityLabel={label}
-        accessibilityHint={error ?? hint}
-        placeholderTextColor={colors.muted}
-        style={[
-          styles.input,
-          multiline ? styles.inputTall : null,
-          { color: colors.text, backgroundColor: colors.card, borderColor: error ? colors.bad : colors.control },
-        ]}
-      />
+      <View style={styles.inputRow}>
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          onSubmitEditing={onSubmit}
+          submitBehavior={onSubmit ? 'submit' : undefined}
+          editable={editable}
+          multiline={multiline}
+          secureTextEntry={secure && !isShown}
+          autoComplete={autoComplete}
+          autoCapitalize="none"
+          autoCorrect={false}
+          spellCheck={false}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
+          placeholderTextColor={colors.muted}
+          style={[
+            styles.input,
+            multiline ? styles.inputTall : null,
+            secure ? styles.inputWithButton : null,
+            { color: colors.text, backgroundColor: colors.card, borderColor: error ? colors.bad : colors.control },
+          ]}
+        />
+        {secure ? (
+          <Pressable
+            onPress={() => setIsShown((shown) => !shown)}
+            accessibilityRole="button"
+            accessibilityLabel={isShown ? secureLabels?.hide : secureLabels?.show}
+            style={({ pressed }) => [styles.eye, pressed ? styles.pressed : null]}
+            hitSlop={8}
+          >
+            <Icon name={isShown ? 'eye-off' : 'eye'} size={20} tone="muted" />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <T variant="small" tone="bad" accessibilityLiveRegion="polite">{error}</T> : null}
       {hint && !error ? <T variant="small" tone="muted">{hint}</T> : null}
     </View>
@@ -423,13 +480,22 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.xs,
   },
   segmentLabel: { fontFamily: FONT.bold, fontSize: 14, textAlign: 'center' },
+  choices: { gap: SPACE.sm },
+  choice: {
+    flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, minHeight: 48, borderRadius: RADIUS.button, borderWidth: BORDER,
+    paddingHorizontal: SPACE.md,
+  },
+  choiceLabel: { fontFamily: FONT.bold, fontSize: 15, flex: 1 },
   track: { height: 14, borderRadius: 7, borderWidth: 2, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
   field: { gap: SPACE.xs + 2 },
+  inputRow: { justifyContent: 'center' },
   input: {
     fontFamily: FONT.body, fontSize: 16, minHeight: 48, borderWidth: BORDER, borderRadius: RADIUS.button,
     paddingHorizontal: SPACE.md, paddingVertical: SPACE.md,
   },
+  inputWithButton: { paddingRight: 48 },
+  eye: { position: 'absolute', right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   inputTall: { minHeight: 80, textAlignVertical: 'top' },
   notice: { flexDirection: 'row', gap: SPACE.sm, borderRadius: RADIUS.button, borderWidth: 2, padding: SPACE.md },
   panel: {

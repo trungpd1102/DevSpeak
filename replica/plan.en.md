@@ -127,11 +127,16 @@ Week 3, into AWS:
 
 Week 4, app side:
 
-13. [ ] `lib/auth.ts`, `lib/api.ts` (fetch with token, error codes to `t()`), expo-secure-store on phones.
-14. [ ] D06 Log in, D07 Sign up, D08 Reset. First login sends existing progress as `seed`. Session expiry pauses sync only.
-15. [ ] D09 My cards: edit, delete with tombstone, download on sync; the "Suggest" button comes in step 19.
-16. [ ] D05 gains profile fields, "Sync now", last sync, change password, log out, log out everywhere, delete account.
-17. [ ] Sync on open, on round end, on return, on "Sync now". Offline queue kept; retry with backoff.
+13. [x] `lib/auth.ts`, `lib/api.ts` (fetch with token, error codes to `t()`), expo-secure-store on phones.
+   Done 2026-12-21. `lib/api.ts` (one `request` plus a typed function per route; network trouble is `offline`), `lib/auth.ts` (form checks, device names, profile/settings mirroring), `lib/session.ts` + `.web.ts` (expo-secure-store on phones, localStorage on the web). 6 + 8 tests.
+14. [x] D06 Log in, D07 Sign up, D08 Reset. First login sends existing progress as `seed`. Session expiry pauses sync only.
+   Done 2026-12-21: `app/login.tsx`, `signup.tsx`, `reset.tsx` with `components/auth.tsx` (planet frame, error text). The seed is queued at the first login and sent as `seed-<deviceId>`. `badSession` sets `sync.isSessionEnded`; Today and Settings offer the login with the username filled. Tested against the local server (`npm run serve`): 7 end-to-end tests in `e2e/auth.spec.ts`.
+15. [x] D09 My cards: edit, delete with tombstone, download on sync; the "Suggest" button comes in step 19.
+   Done 2026-12-21: edit in place (`CardForm`), tombstones sent as `DELETE`, download merged with `mergeCards`. Suggest waits for step 19.
+16. [x] D05 gains profile fields, "Sync now", last sync, change password, log out, log out everywhere, delete account.
+   Done 2026-12-21: `components/AccountSettings.tsx` (profile, sync, account cards). Logging out syncs first and, offline, says how many changes would be lost.
+17. [x] Sync on open, on round end, on return, on "Sync now". Offline queue kept; retry with backoff.
+   Done 2026-12-21: `lib/sync.ts` (`runSync`: upload, download, push cards, pull cards, profile; own batches skipped; retry 5 s doubling to 10 min) and the store's `syncNow`. 9 tests, two of them a real two-device round trip through the server's router in memory. Not yet on AWS: all of week 4 ran on DynamoDB Local.
 18. [ ] **user** Turn the salary and Expensify cards into user-added cards before `prod`.
 19. [ ] "Suggest" on D09: `POST /v1/suggest` calling Claude Haiku 5.5 through Bedrock (`@aws-sdk/client-bedrock-runtime`, global inference profile), `bedrock:InvokeModel` on that one model in `template.yaml`, daily cap of 30, three sentence choices. Tests run with the model call stubbed. **user** Enables Claude Haiku 5.5 model access in the Bedrock console.
 20. [ ] Deploy `prod`; the user signs up with the first invite code; log in on PC (web) and phone (web in Chrome); study on one, see it on the other.
