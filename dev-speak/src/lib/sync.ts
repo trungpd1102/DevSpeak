@@ -5,25 +5,13 @@ import { isShared, mergeCards } from './cards.ts';
 import { applyEvents, type LocalEvent, type LocalProgress } from './events.ts';
 import { progressOf, type AppState } from './saved.ts';
 
+export { EMPTY_SYNC, type SyncState } from './saved.ts';
+
 /**
  * Keeping this device and the server in step. The pure parts decide what to send
  * and how a download changes progress; `runSync` runs the steps in order, through
  * `apply`, so a card graded during a sync is never lost.
  */
-
-export type SyncState = {
-  /** Number of the last event batch downloaded; 0 before the first. */
-  lastSeq: number;
-  /** Cards changed after this time are still to be downloaded. */
-  cardsSince: string | null;
-  /** Own cards changed after this time are still to be sent. */
-  pushedCardsAt: string | null;
-  lastSyncAt: string | null;
-  /** The server no longer knows this session: studying goes on, sync waits for a new login. */
-  isSessionEnded: boolean;
-};
-
-export const EMPTY_SYNC: SyncState = { lastSeq: 0, cardsSince: null, pushedCardsAt: null, lastSyncAt: null, isSessionEnded: false };
 
 /** The server takes up to 100 events in a batch. */
 export const MAX_BATCH_EVENTS = 100;

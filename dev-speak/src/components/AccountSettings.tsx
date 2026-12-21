@@ -26,13 +26,15 @@ function syncLine(t: Dict, status: SyncStatus, error: ApiError | null, lastSyncA
 export function ProfileCard() {
   const { profile, updateProfile } = useStore();
   const t = useT();
-  const [displayName, setDisplayName] = useState(profile?.displayName ?? '');
-  const isNameValid = checkName(displayName).ok;
+  // What is being typed, and the profile name it started from: a name synced from another device replaces it.
+  const [draft, setDraft] = useState({ base: profile?.displayName ?? '', text: profile?.displayName ?? '' });
   const goalOptions = LEARNING_GOALS.map((goal) => ({ value: goal, label: t.settings.goals[goal] }));
   if (profile === null) return null;
+  const displayName = draft.base === profile.displayName ? draft.text : profile.displayName;
+  const isNameValid = checkName(displayName).ok;
 
   const changeName = (value: string) => {
-    setDisplayName(value);
+    setDraft({ base: profile.displayName, text: value });
     if (checkName(value).ok) updateProfile({ displayName: value.trim() });
   };
 

@@ -7,7 +7,6 @@ import type { LocalEvent, LocalProgress } from './events.ts';
 import type { DayMap } from './progress.ts';
 import { defaultSettings, readSettings, type DeviceSettings } from './settings.ts';
 import type { SrsMap } from './srs.ts';
-import { EMPTY_SYNC, type SyncState } from './sync.ts';
 
 export type Recording = {
   id: string;
@@ -19,6 +18,20 @@ export type Recording = {
 
 /** Who uses this device's account; null until the first login. The session token lives in secure storage, not here. */
 export type Account = { username: string; deviceId: string };
+
+export type SyncState = {
+  /** Number of the last event batch downloaded; 0 before the first. */
+  lastSeq: number;
+  /** Cards changed after this time are still to be downloaded. */
+  cardsSince: string | null;
+  /** Own cards changed after this time are still to be sent. */
+  pushedCardsAt: string | null;
+  lastSyncAt: string | null;
+  /** The server no longer knows this session: studying goes on, sync waits for a new login. */
+  isSessionEnded: boolean;
+};
+
+export const EMPTY_SYNC: SyncState = { lastSeq: 0, cardsSince: null, pushedCardsAt: null, lastSyncAt: null, isSessionEnded: false };
 
 /** Everything the app keeps on this device. */
 export type AppState = {
