@@ -15,8 +15,10 @@ import {
   type DayLog,
   type EventBatch,
   type EventType,
+  type Lang,
   type PauseMark,
   type Profile,
+  type ReminderInput,
   type Schedule,
 } from './types.ts';
 
@@ -57,7 +59,7 @@ const CARD_ID = /^[A-Za-z0-9_-]{3,80}$/;
 const USERNAME = /^[a-z0-9_]{3,30}$/;
 const CONTROL = /\p{Cc}/u;
 
-const isTime = (value: unknown): value is string =>
+export const isTime = (value: unknown): value is string =>
   typeof value === 'string' && ISO_UTC.test(value) && !Number.isNaN(Date.parse(value));
 
 /** A time from a device; a clock a little fast is fine, one far ahead would win every "later wins" forever. */
@@ -69,7 +71,9 @@ const isDateKey = (value: unknown): value is string =>
 
 export const isId = (value: unknown): value is string => typeof value === 'string' && ID.test(value);
 
-const isCardId = (value: unknown): value is string => typeof value === 'string' && CARD_ID.test(value);
+export const isCardId = (value: unknown): value is string => typeof value === 'string' && CARD_ID.test(value);
+
+export const checkLang = (input: unknown): Check<Lang> => (isOneOf(LANGS, input) ? passed(input) : refused('badRequest'));
 
 export function checkUsername(input: unknown): Check<string> {
   if (typeof input !== 'string') return refused('badUsername');
@@ -90,6 +94,28 @@ const cleanName = (value: unknown): string | null => {
   const name = value.trim();
   return isTextOfLength(name, 1, 40) && !CONTROL.test(name) ? name : null;
 };
+
+/** A display name or a device name: 1 to 40 characters after trimming, no control characters. */
+export function checkName(input: unknown): Check<string> {
+  const name = cleanName(input);
+  return name === null ? refused('badName') : passed(name);
+}
+
+/** No 0/O or 1/I/L pairs to mix up: Crockford's alphabet. 32 letters, so 12 of them carry 60 bits. */
+export const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const CODE_LENGTH = 12;
+const LOOK_ALIKES: Record<string, string> = { O: '0', I: '1', L: '1' };
+
+/**
+ * An invite or reset code as typed: spaces and dashes dropped, upper-cased,
+ * and the letters people confuse with digits read as those digits.
+ */
+export function checkCode(input: unknown): Check<string> {
+  if (typeof input !== 'string') return refused('badCode');
+  const letters = [...input.toUpperCase().replace(/[\s-]/g, '')].map((letter) => LOOK_ALIKES[letter] ?? letter);
+  const isValid = letters.length === CODE_LENGTH && letters.every((letter) => CODE_ALPHABET.includes(letter));
+  return isValid ? passed(letters.join('')) : refused('badCode');
+}
 
 export function checkProfile(input: unknown, now: Date): Check<Profile> {
   if (!isRecord(input)) return refused('badProfile');
@@ -177,6 +203,29 @@ export function checkEvent(input: unknown, now: Date): Check<AppEvent> {
   }
   const checked = EVENT_CHECKS[type](payload, { id, version, at });
   return checked ? passed(checked) : refused('badEvent');
+}
+
+/** Push services the server may call. Nothing else is ever fetched, so a reminder can't aim the server elsewhere. */
+const PUSH_HOSTS: readonly string[] = ['push.apple.com', 'fcm.googleapis.com', 'push.services.mozilla.com', 'notify.windows.com'];
+const P256DH = /^[A-Za-z0-9_-]{87}$/;
+const AUTH_SECRET = /^[A-Za-z0-9_-]{22}$/;
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const isPushHost = (host: string): boolean => PUSH_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+
+function isPushEndpoint(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 1000 || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === 'https:' && url.port === '' && url.username === '' && url.password === '' && isPushHost(url.hostname);
+}
+
+export function checkReminder(input: unknown): Check<ReminderInput> {
+  if (!isRecord(input)) return refused('badReminder');
+  const { deviceId, endpoint, p256dh, auth, remindAt, utcOffsetMinutes, lang } = input;
+  if (!isId(deviceId) || !isPushEndpoint(endpoint) || !isOneOf(LANGS, lang)) return refused('badReminder');
+  if (typeof p256dh !== 'string' || !P256DH.test(p256dh) || typeof auth !== 'string' || !AUTH_SECRET.test(auth)) return refused('badReminder');
+  if (typeof remindAt !== 'string' || !CLOCK_TIME.test(remindAt) || !isWhole(utcOffsetMinutes, -840, 840)) return refused('badReminder');
+  return passed({ deviceId, endpoint, p256dh, auth, remindAt, utcOffsetMinutes, lang });
 }
 
 const isPassed = <T>(check: Check<T>): check is { ok: true; value: T } => check.ok;

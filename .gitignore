@@ -10,3 +10,6 @@ node_modules/
 
 # Screenshots of other apps: reference only, never published
 replica/screens/
+
+# Server build output
+server/.aws-sam/

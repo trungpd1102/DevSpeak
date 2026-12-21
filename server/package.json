@@ -1,0 +1,24 @@
+{
+  "name": "devspeak-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:db": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "db:start": "docker run -d --rm --name devspeak-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory",
+    "db:stop": "docker stop devspeak-dynamodb"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1193.0",
+    "@aws-sdk/lib-dynamodb": "3.1193.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "6.0.3"
+  }
+}

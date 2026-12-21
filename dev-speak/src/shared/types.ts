@@ -100,3 +100,14 @@ export type AppEvent<K extends EventType = EventType, C extends Schedule = Sched
 }[K];
 
 export type EventBatch = { batchId: string; deviceId: string; events: AppEvent[] };
+
+/** One device's Web Push subscription and when to remind it. `remindAt` is local `HH:MM`. */
+export type ReminderInput = {
+  deviceId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  remindAt: string;
+  utcOffsetMinutes: number;
+  lang: Lang;
+};

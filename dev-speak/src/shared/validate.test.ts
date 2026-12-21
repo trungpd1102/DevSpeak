@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkBatch, checkCard, checkEvent, checkPassword, checkProfile, checkUsername } from './validate.ts';
+import { checkBatch, checkCard, checkCode, checkEvent, checkName, checkPassword, checkProfile, checkReminder, checkUsername } from './validate.ts';
 
 const NOW = new Date('2026-12-18T12:00:00.000Z');
 const minutesFromNow = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000).toISOString();
@@ -202,6 +202,73 @@ describe('given a batch of events', () => {
   seedRuleBreaks.forEach(([name, change]) => {
     it(`is_refused_with ${name}`, () => {
       assert.equal(errorOf(checkBatch({ ...batch, ...change }, NOW)), 'badBatch');
+    });
+  });
+});
+
+describe('display or device name', () => {
+  it('is_trimmed', () => {
+    assert.deepEqual(checkName('  Pixel 8 '), { ok: true, value: 'Pixel 8' });
+  });
+
+  ['', '   ', 'a'.repeat(41), 'tab\tinside', 7].forEach((input) => {
+    it(`is_refused_when_empty_too_long_or_with_control_characters (${JSON.stringify(input)})`, () => {
+      assert.equal(errorOf(checkName(input)), 'badName');
+    });
+  });
+});
+
+describe('invite or reset code', () => {
+  it('is_read_without_spaces_or_dashes_in_capitals', () => {
+    assert.deepEqual(checkCode(' abcd-efgh-jkmn '), { ok: true, value: 'ABCDEFGHJKMN' });
+  });
+
+  it('letters_that_look_like_digits_are_read_as_digits', () => {
+    assert.deepEqual(checkCode('OIL0-1234-5678'), { ok: true, value: '011012345678' });
+  });
+
+  ['ABCDEFGHJKM', 'ABCDEFGHJKMNP', 'ABCDEFGHJKMU', 42].forEach((input) => {
+    it(`is_refused_unless_12_letters_of_the_alphabet (${String(input)})`, () => {
+      assert.equal(errorOf(checkCode(input)), 'badCode');
+    });
+  });
+});
+
+describe('given a reminder', () => {
+  const reminder = {
+    deviceId: 'device-01',
+    endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
+    p256dh: 'B'.repeat(87),
+    auth: 'a'.repeat(22),
+    remindAt: '21:00',
+    utcOffsetMinutes: 420,
+    lang: 'vi',
+  };
+
+  ['https://fcm.googleapis.com/x', 'https://web.push.apple.com/x', 'https://updates.push.services.mozilla.com/x', 'https://wns2-sg2p.notify.windows.com/x'].forEach(
+    (endpoint) => {
+      it(`a_push_service_address_is_accepted (${new URL(endpoint).hostname})`, () => {
+        assert.equal(checkReminder({ ...reminder, endpoint }).ok, true);
+      });
+    },
+  );
+
+  const broken: [string, Record<string, unknown>][] = [
+    ['another host', { endpoint: 'https://example.com/push' }],
+    ['a host that only contains a push host', { endpoint: 'https://fcm.googleapis.com.evil.example/x' }],
+    ['a host that only ends like one', { endpoint: 'https://evilpush.apple.com.example/x' }],
+    ['plain http', { endpoint: 'http://fcm.googleapis.com/x' }],
+    ['another port', { endpoint: 'https://fcm.googleapis.com:8443/x' }],
+    ['a user name in the address', { endpoint: 'https://me@fcm.googleapis.com/x' }],
+    ['a key of the wrong length', { p256dh: 'B'.repeat(86) }],
+    ['a secret of the wrong length', { auth: 'a'.repeat(23) }],
+    ['24:00', { remindAt: '24:00' }],
+    ['an offset past 14 hours', { utcOffsetMinutes: 841 }],
+    ['an unknown language', { lang: 'de' }],
+  ];
+  broken.forEach(([name, change]) => {
+    it(`is_refused_with ${name}`, () => {
+      assert.equal(errorOf(checkReminder({ ...reminder, ...change })), 'badReminder');
     });
   });
 });
