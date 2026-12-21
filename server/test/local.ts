@@ -1,7 +1,8 @@
-import { CreateTableCommand, DeleteTableCommand, UpdateTimeToLiveCommand, type KeySchemaElement } from '@aws-sdk/client-dynamodb';
+import { DeleteTableCommand } from '@aws-sdk/client-dynamodb';
 import { makeDb, type Db } from '../src/adapters/dynamodb/client.ts';
+import { createTable } from '../src/adapters/dynamodb/createTables.ts';
 import { dynamoStores } from '../src/adapters/dynamodb/stores.ts';
-import { TABLE_NAMES, TABLES, tableNames, type TableName, type TableSpec } from '../src/adapters/dynamodb/tables.ts';
+import { TABLE_NAMES, TABLES, tableNames, type TableName } from '../src/adapters/dynamodb/tables.ts';
 import { makeHasher } from '../src/domain/password.ts';
 import type { Deps } from '../src/usecases/common.ts';
 
@@ -11,21 +12,6 @@ import type { Deps } from '../src/usecases/common.ts';
  */
 
 const ENDPOINT = process.env.DYNAMODB_LOCAL ?? 'http://localhost:8000';
-
-const keySchema = (spec: TableSpec): KeySchemaElement[] => [
-  { AttributeName: spec.partition.name, KeyType: 'HASH' },
-  ...(spec.sort ? [{ AttributeName: spec.sort.name, KeyType: 'RANGE' as const }] : []),
-];
-
-const attributes = (spec: TableSpec) =>
-  [spec.partition, ...(spec.sort ? [spec.sort] : [])].map((part) => ({ AttributeName: part.name, AttributeType: part.type }));
-
-async function createTable(db: Db, name: string, spec: TableSpec): Promise<void> {
-  await db.send(new CreateTableCommand({ TableName: name, KeySchema: keySchema(spec), AttributeDefinitions: attributes(spec), BillingMode: 'PAY_PER_REQUEST' }));
-  if (spec.ttl) {
-    await db.send(new UpdateTimeToLiveCommand({ TableName: name, TimeToLiveSpecification: { AttributeName: spec.ttl, Enabled: true } }));
-  }
-}
 
 export type LocalWorld = Deps & { stage: string; db: Db; tables: Record<TableName, string>; advance: (ms: number) => void; dropTables: () => Promise<void> };
 

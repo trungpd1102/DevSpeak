@@ -27,11 +27,16 @@ npm run db:start           # DynamoDB Local in Docker, port 8000
 npm run test:db            # the adapter against it
 npm run db:stop
 npm run build              # bundles the Lambda into dist/api/
+npm run serve              # the same handler on http://localhost:3000, over DynamoDB Local
 ```
+
+### Running it on your machine
+
+`npm run serve` runs the Lambda's handler as a small HTTP server for the app and its end-to-end tests. Nothing touches AWS. It needs DynamoDB Local (`npm run db:start`) and creates the `local` stage's tables on first start. It allows browser calls from `http://localhost:8081` (`WEB_ORIGIN` to change) and listens on port 3000 (`PORT`). DynamoDB Local runs in memory, so stopping it forgets every account.
 
 ## Owner commands
 
-They need `--stage dev` or `--stage prod`; there is no default. They use your AWS login (`AWS_PROFILE` or SSO), never the public URL. Codes are shown once and stored only as hashes.
+They need `--stage dev`, `--stage prod` or `--stage local`; there is no default. In AWS they use your AWS login (`AWS_PROFILE` or SSO), never the public URL. Codes are shown once and stored only as hashes.
 
 ```bash
 npm run invite -- --stage dev                     # a sign-up code: one use, 7 days
@@ -41,7 +46,7 @@ npm run cards -- import cards.shared.json --stage dev   # load or update the sha
 npm run cards -- export --stage dev > cards.json   # the shared set as JSON
 ```
 
-To try them without AWS, set `DYNAMODB_ENDPOINT=http://localhost:8000` with DynamoDB Local running; the tables must exist (`npm run test:db` creates and drops its own).
+`--stage local` talks to DynamoDB Local instead, at `http://localhost:8000` (`DYNAMODB_ENDPOINT` to change); start `npm run serve` once first, so the tables exist. The app's end-to-end tests make their invite codes this way.
 
 ## Deploying
 

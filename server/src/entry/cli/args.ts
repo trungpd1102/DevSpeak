@@ -1,14 +1,16 @@
 import { passed, refused, type Check } from '../../../../dev-speak/src/shared/errorCodes.ts';
 
 /**
- * Owner commands always name their stage: `--stage dev` or `--stage prod`.
- * There is no default, so a command can't touch prod by accident.
+ * Owner commands always name their stage: `--stage dev`, `--stage prod`, or `--stage local`
+ * for DynamoDB Local. There is no default, so a command can't touch prod by accident.
  */
 
-export type Stage = 'dev' | 'prod';
+export type Stage = 'dev' | 'prod' | 'local';
 export type Parsed = { stage: Stage; words: string[]; flags: Record<string, string | true> };
 
-const isStage = (value: unknown): value is Stage => value === 'dev' || value === 'prod';
+const STAGES: readonly Stage[] = ['dev', 'prod', 'local'];
+
+const isStage = (value: unknown): value is Stage => STAGES.some((stage) => stage === value);
 
 const takeFlag = (parsed: Omit<Parsed, 'stage'>, arg: string, next: string | undefined) => {
   const name = arg.slice(2);

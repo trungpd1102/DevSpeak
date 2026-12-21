@@ -6,19 +6,23 @@ import { parseArgs } from './args.ts';
 import { exportCards, importCards, invite, reset, users, type OwnerDeps } from './commands.ts';
 
 /**
- * node --experimental-strip-types src/entry/cli/main.ts <command> [args] --stage <dev|prod>
+ * node --experimental-strip-types src/entry/cli/main.ts <command> [args] --stage <dev|prod|local>
  * Runs with the owner's own AWS login (AWS_PROFILE or SSO), never through the URL.
+ * `local` talks to DynamoDB Local (`npm run db:start`); the endpoint comes from DYNAMODB_ENDPOINT.
  * Commands: invite | reset <username> | users | cards import <file> | cards export
  */
 
 const USAGE = [
-  'Usage: npm run <invite|reset|users|cards> -- [args] --stage <dev|prod>',
+  'Usage: npm run <invite|reset|users|cards> -- [args] --stage <dev|prod|local>',
   '  invite                 print a new invite code',
   '  reset <username>       print a reset code for that user',
   '  users                  list users',
   '  cards import <file>    load or update the shared card set from a JSON file',
   '  cards export           print the shared card set as JSON',
 ].join('\n');
+
+/** DynamoDB Local in Docker; only the `local` stage uses it. */
+const LOCAL_ENDPOINT = process.env.DYNAMODB_ENDPOINT ?? 'http://localhost:8000';
 
 type Command = (deps: OwnerDeps, words: readonly string[]) => Promise<string[]>;
 
@@ -44,7 +48,7 @@ async function main(argv: readonly string[]): Promise<number> {
     process.stderr.write(`${USAGE}\n`);
     return 2;
   }
-  const db = makeDb(process.env.DYNAMODB_ENDPOINT);
+  const db = makeDb(parsed.value.stage === 'local' ? LOCAL_ENDPOINT : process.env.DYNAMODB_ENDPOINT);
   const names = tableNames(parsed.value.stage);
   const deps: OwnerDeps = { stores: dynamoStores(db, names), owner: ownerStores(db, names), clock: () => new Date() };
   const lines = await command(deps, words);

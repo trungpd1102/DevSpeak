@@ -13,6 +13,7 @@
     "db:start": "docker run -d --rm --name devspeak-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory",
     "db:stop": "docker stop devspeak-dynamodb",
     "build": "node build.mjs",
+    "serve": "node --experimental-strip-types --no-warnings src/entry/local/serve.ts",
     "invite": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts invite",
     "reset": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts reset",
     "users": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts users",
