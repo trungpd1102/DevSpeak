@@ -118,9 +118,11 @@ Week 2, server logic without AWS:
 Week 3, into AWS:
 
 8. [ ] **user** On the AWS account: MFA for root, an IAM user for deploying (`AdministratorAccess` for now, narrowed later), AWS CLI signed in with `aws configure sso` or an access key kept outside the repository, budget alert at 1 USD.
-9. [ ] `server/template.yaml` (SAM): six tables per stage with the units from `dynamodb.md` (`prod` 19 + 19, `dev` 6 + 6), TTL on `expiresAt`, `api` Lambda 1,024 MB with function URL and CORS, least-privilege role, log retention 14 days. `sam deploy --config-env dev`.
+9. [x] `server/template.yaml` (SAM): seven tables per stage with the units from `dynamodb.md` (`prod` 18 + 18, `dev` 7 + 7), TTL on `expiresAt`, `api` Lambda 1,024 MB with function URL and CORS, least-privilege role, log retention 14 days. `sam deploy --config-env dev`.
+   Written 2026-12-21, not yet deployed (step 8 first). Units per table come from a `Mappings` block, so both stages share one template. The Lambda is bundled by `npm run build` (esbuild), because SAM's own esbuild can't reach `../dev-speak/src/shared`. The SAM CLI isn't installed on this PC, so `sam validate --lint` still has to run; the bundle was smoke-tested end to end against DynamoDB Local through the live code path (sign-up, login, events, download), one full-strength hash about 370 ms here.
 10. [ ] Measure one hash on Lambda; aim under 1 second.
-11. [ ] Owner commands: `npm run invite`, `npm run reset -- <username>`, `npm run users`, `npm run cards -- import`, each requiring `--stage`. Import the 72 built-in cards into `dev`.
+11. [x] Owner commands: `npm run invite`, `npm run reset -- <username>`, `npm run users`, `npm run cards -- import`, each requiring `--stage`. Import the 72 built-in cards into `dev`.
+   Done 2026-12-21 as `src/entry/cli/`, run with `node --experimental-strip-types`. 12 tests. `cards.shared.json` holds the 72 built-in cards; imported and exported on DynamoDB Local. The import into AWS `dev` waits for step 8. Usage in `server/README.md`.
 12. [ ] S3 bucket + CloudFront for `expo export --platform web`; strict CSP headers. **user** Check CloudFront free usage on the account.
 
 Week 4, app side:

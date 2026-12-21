@@ -11,7 +11,12 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "test:db": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
     "db:start": "docker run -d --rm --name devspeak-dynamodb -p 8000:8000 amazon/dynamodb-local:latest -jar DynamoDBLocal.jar -inMemory",
-    "db:stop": "docker stop devspeak-dynamodb"
+    "db:stop": "docker stop devspeak-dynamodb",
+    "build": "node build.mjs",
+    "invite": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts invite",
+    "reset": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts reset",
+    "users": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts users",
+    "cards": "node --experimental-strip-types --no-warnings src/entry/cli/main.ts cards"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1193.0",
@@ -19,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3"
   }
 }

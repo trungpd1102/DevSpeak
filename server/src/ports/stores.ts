@@ -112,6 +112,16 @@ export type InviteStore = {
   add: (codeHash: string, createdAt: string, expiresAt: number) => Promise<void>;
 };
 
+/** What the owner sees in `npm run users`: no hashes, no profile text beyond the name. */
+export type UserSummary = { username: string; displayName: string; createdAt: string; lastLoginAt: string; lastStudyAt: string | null };
+
+/** Owner-only access, used by the commands in entry/cli, never by the API. */
+export type OwnerStore = {
+  listUsers: () => Promise<UserSummary[]>;
+  /** Writes every card given, 25 at a time, as the shared set. The later `updatedAt` still wins. */
+  putSharedCards: (cards: readonly Card[]) => Promise<number>;
+};
+
 export type Clock = () => Date;
 
 export type Stores = {

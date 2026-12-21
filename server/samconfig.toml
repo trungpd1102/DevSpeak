@@ -1,0 +1,24 @@
+version = 0.1
+
+# sam deploy --config-env dev   |   sam deploy --config-env prod
+# Region: ap-southeast-1 (Singapore), the closest to Hanoi. No credentials live here.
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[dev.deploy.parameters]
+stack_name = "devspeak-dev"
+region = "ap-southeast-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "Stage=dev"
+
+[prod.deploy.parameters]
+stack_name = "devspeak-prod"
+region = "ap-southeast-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "Stage=prod"

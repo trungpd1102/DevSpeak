@@ -13,3 +13,6 @@ replica/screens/
 
 # Server build output
 server/.aws-sam/
+
+# Server bundle
+server/dist/

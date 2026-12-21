@@ -1,0 +1,234 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: DevSpeak server. One stack per stage; tables, the api Lambda and its function URL.
+
+# Rules this template keeps, from replica/dynamodb.md and the devspeak-security skill:
+# provisioned capacity only (the free 25 + 25 units cover Standard provisioned tables),
+# no auto scaling, no secondary indexes, no point-in-time recovery, least-privilege
+# roles that name the seven tables, 14-day log retention, deletion protection on prod.
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Table names are devspeak-<stage>-<table>; the Lambda reads STAGE.
+  WebOrigin:
+    Type: String
+    Default: ''
+    Description: The CloudFront origin of the web version, the only origin allowed by CORS. Empty until step 12.
+
+Conditions:
+  IsProd: !Equals [!Ref Stage, prod]
+
+Mappings:
+  # Read and write units per table, from the capacity table in replica/dynamodb.md.
+  # prod 18 + 18 and dev 7 + 7 together use exactly the free 25 + 25.
+  Units:
+    users: { prod: 4, dev: 1 }
+    sessions: { prod: 2, dev: 1 }
+    events: { prod: 5, dev: 1 }
+    cards: { prod: 2, dev: 1 }
+    batches: { prod: 2, dev: 1 }
+    reminders: { prod: 2, dev: 1 }
+    invites: { prod: 1, dev: 1 }
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    Timeout: 10
+    Environment:
+      Variables:
+        STAGE: !Ref Stage
+        NODE_OPTIONS: --enable-source-maps
+
+Resources:
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-users
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: username, AttributeType: S }
+      KeySchema:
+        - { AttributeName: username, KeyType: HASH }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, users, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, users, !Ref Stage]
+
+  SessionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-sessions
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: username, AttributeType: S }
+        - { AttributeName: tokenHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: username, KeyType: HASH }
+        - { AttributeName: tokenHash, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, sessions, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, sessions, !Ref Stage]
+
+  EventsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-events
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: username, AttributeType: S }
+        - { AttributeName: seq, AttributeType: N }
+      KeySchema:
+        - { AttributeName: username, KeyType: HASH }
+        - { AttributeName: seq, KeyType: RANGE }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, events, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, events, !Ref Stage]
+
+  CardsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-cards
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: owner, AttributeType: S }
+        - { AttributeName: cardId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: owner, KeyType: HASH }
+        - { AttributeName: cardId, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, cards, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, cards, !Ref Stage]
+
+  BatchesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-batches
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: username, AttributeType: S }
+        - { AttributeName: batchId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: username, KeyType: HASH }
+        - { AttributeName: batchId, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, batches, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, batches, !Ref Stage]
+
+  RemindersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-reminders
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: endpointHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: endpointHash, KeyType: HASH }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, reminders, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, reminders, !Ref Stage]
+
+  InvitesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub devspeak-${Stage}-invites
+      BillingMode: PROVISIONED
+      TableClass: STANDARD
+      DeletionProtectionEnabled: !If [IsProd, true, false]
+      AttributeDefinitions:
+        - { AttributeName: codeHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: codeHash, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+      ProvisionedThroughput:
+        ReadCapacityUnits: !FindInMap [Units, invites, !Ref Stage]
+        WriteCapacityUnits: !FindInMap [Units, invites, !Ref Stage]
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub devspeak-${Stage}-api
+      # Built by `npm run build`: esbuild bundles src/entry/http/lambda.ts and the shared
+      # folder in ../dev-speak into dist/api/. SAM's own esbuild can't see outside CodeUri.
+      CodeUri: dist/api/
+      Handler: lambda.handler
+      # scrypt at N=2^17 needs 128 MiB of memory per hash; more memory also means more CPU.
+      MemorySize: 1024
+      Environment:
+        Variables:
+          WEB_ORIGIN: !Ref WebOrigin
+      # The app does its own auth with session tokens; the URL itself is public.
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins: !If [IsProd, [!Ref WebOrigin], ['*']]
+          AllowMethods: [GET, POST, PUT, DELETE]
+          AllowHeaders: [authorization, content-type]
+          MaxAge: 86400
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Sid: Tables
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+                - dynamodb:BatchGetItem
+                - dynamodb:BatchWriteItem
+                - dynamodb:ConditionCheckItem
+              Resource:
+                - !GetAtt UsersTable.Arn
+                - !GetAtt SessionsTable.Arn
+                - !GetAtt EventsTable.Arn
+                - !GetAtt CardsTable.Arn
+                - !GetAtt BatchesTable.Arn
+                - !GetAtt RemindersTable.Arn
+                - !GetAtt InvitesTable.Arn
+            - Sid: RemindersScan
+              Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !GetAtt RemindersTable.Arn
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/devspeak-${Stage}-api
+      RetentionInDays: 14
+
+Outputs:
+  ApiUrl:
+    Description: The function URL the app calls.
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl

@@ -13,7 +13,9 @@ import type { Card, EventBatch } from '../../../../dev-speak/src/shared/types.ts
 import type {
   AppendResult,
   CreateResult,
+  OwnerStore,
   SessionRow,
+  UserSummary,
   StoredBatch,
   Stores,
   UserRow,
@@ -83,25 +85,40 @@ async function deleteAllOf(db: Db, table: string, keys: readonly Key[]): Promise
   }, Promise.resolve());
 }
 
-/** Every key in one partition. Recursion here walks pages, one call per 1 MB page, never per item. */
-async function keysOf(db: Db, table: string, partitionName: string, partitionValue: string, projection: string[]): Promise<Key[]> {
-  const page = async (start: Key | undefined, found: Key[], pagesLeft: number): Promise<Key[]> => {
-    if (pagesLeft === 0) throw new Error(`Partition ${partitionValue} of ${table} has too many pages`);
-    const result = await db.send(
-      new QueryCommand({
-        TableName: table,
-        KeyConditionExpression: '#pk = :pk',
-        ExpressionAttributeNames: { '#pk': partitionName, ...Object.fromEntries(projection.map((name) => [`#${name}`, name])) },
-        ExpressionAttributeValues: { ':pk': partitionValue },
-        ProjectionExpression: projection.map((name) => `#${name}`).join(', '),
-        ExclusiveStartKey: start,
-        ConsistentRead: true,
-      }),
-    );
-    const keys = [...found, ...((result.Items ?? []) as Key[])];
-    return result.LastEvaluatedKey === undefined ? keys : page(result.LastEvaluatedKey as Key, keys, pagesLeft - 1);
+type Page = { Items?: Record<string, unknown>[]; LastEvaluatedKey?: Record<string, unknown> };
+
+/**
+ * Every item a paged read returns. The recursion walks pages, one call per 1 MB page,
+ * never per item; MAX_PAGES bounds it.
+ */
+async function allPages(fetchPage: (start: Key | undefined) => Promise<Page>, what: string): Promise<Record<string, unknown>[]> {
+  const page = async (start: Key | undefined, found: Record<string, unknown>[], pagesLeft: number): Promise<Record<string, unknown>[]> => {
+    if (pagesLeft === 0) throw new Error(`${what} has too many pages`);
+    const result = await fetchPage(start);
+    const items = [...found, ...(result.Items ?? [])];
+    return result.LastEvaluatedKey === undefined ? items : page(result.LastEvaluatedKey as Key, items, pagesLeft - 1);
   };
-  return page(undefined, [], MAX_PAGES).then((keys) => keys.map((key) => ({ [partitionName]: partitionValue, ...key })));
+  return page(undefined, [], MAX_PAGES);
+}
+
+/** Every key in one partition. */
+async function keysOf(db: Db, table: string, partitionName: string, partitionValue: string, projection: string[]): Promise<Key[]> {
+  const items = await allPages(
+    (start) =>
+      db.send(
+        new QueryCommand({
+          TableName: table,
+          KeyConditionExpression: '#pk = :pk',
+          ExpressionAttributeNames: { '#pk': partitionName, ...Object.fromEntries(projection.map((name) => [`#${name}`, name])) },
+          ExpressionAttributeValues: { ':pk': partitionValue },
+          ProjectionExpression: projection.map((name) => `#${name}`).join(', '),
+          ExclusiveStartKey: start,
+          ConsistentRead: true,
+        }),
+      ),
+    `Partition ${partitionValue} of ${table}`,
+  );
+  return (items as Key[]).map((key) => ({ [partitionName]: partitionValue, ...key }));
 }
 
 export function dynamoStores(db: Db, t: TableNames): Stores {
@@ -251,24 +268,22 @@ export function dynamoStores(db: Db, t: TableNames): Stores {
 
   const cards: Stores['cards'] = {
     list: async (owner, since) => {
-      // Recursion over pages, as in `keysOf`.
-      const page = async (start: Key | undefined, found: Card[], pagesLeft: number): Promise<Card[]> => {
-        if (pagesLeft === 0) throw new Error(`Cards of ${owner} have too many pages`);
-        const result = await db.send(
-          new QueryCommand({
-            TableName: t.cards,
-            KeyConditionExpression: '#owner = :owner',
-            FilterExpression: since === null ? undefined : 'updatedAt > :since',
-            ExpressionAttributeNames: { '#owner': 'owner' },
-            ExpressionAttributeValues: since === null ? { ':owner': owner } : { ':owner': owner, ':since': since },
-            ExclusiveStartKey: start,
-          }),
-        );
-        // Rows in this table are written only by `put` and `remove` below from a Card.
-        const items = [...found, ...((result.Items ?? []) as CardItem[]).map(fromItem)];
-        return result.LastEvaluatedKey === undefined ? items : page(result.LastEvaluatedKey as Key, items, pagesLeft - 1);
-      };
-      return page(undefined, [], MAX_PAGES);
+      const items = await allPages(
+        (start) =>
+          db.send(
+            new QueryCommand({
+              TableName: t.cards,
+              KeyConditionExpression: '#owner = :owner',
+              FilterExpression: since === null ? undefined : 'updatedAt > :since',
+              ExpressionAttributeNames: { '#owner': 'owner' },
+              ExpressionAttributeValues: since === null ? { ':owner': owner } : { ':owner': owner, ':since': since },
+              ExclusiveStartKey: start,
+            }),
+          ),
+        `Cards of ${owner}`,
+      );
+      // Rows in this table are written only by `put` and `remove` below from a Card.
+      return (items as CardItem[]).map(fromItem);
     },
     get: async (owner, cardId) => {
       const result = await db.send(new GetCommand({ TableName: t.cards, Key: { owner, cardId }, ConsistentRead: true }));
@@ -439,5 +454,41 @@ export function dynamoStores(db: Db, t: TableNames): Stores {
   };
 
   return { users, sessions, cards, events, reminders, invites };
+}
+
+/** Owner commands only: a scan of users is fine for a table of a few dozen rows. */
+export function ownerStores(db: Db, t: TableNames): OwnerStore {
+  const listUsers = async (): Promise<UserSummary[]> => {
+    const items = await allPages(
+      (start) =>
+        db.send(
+          new ScanCommand({
+            TableName: t.users,
+            ProjectionExpression: 'username, profile.displayName, createdAt, lastLoginAt, lastStudyAt',
+            ExclusiveStartKey: start,
+          }),
+        ),
+      'users',
+    );
+    // Projected, so `profile` holds only the name; readUser fills the optional fields.
+    return items.flatMap((item) => {
+      const user = readUser(item);
+      return user === null ? [] : [{ username: user.username, displayName: user.profile?.displayName ?? '', createdAt: user.createdAt, lastLoginAt: user.lastLoginAt, lastStudyAt: user.lastStudyAt }];
+    });
+  };
+
+  const putSharedCards = async (cards: readonly Card[]): Promise<number> => {
+    // A single card's "later wins" check needs a condition, which BatchWriteItem has none of;
+    // the shared set is small, so each card is one conditional put, 25 in flight at a time.
+    const stores = dynamoStores(db, t);
+    const results = await chunks(cards, BATCH_WRITE_SIZE).reduce<Promise<Card[]>>(async (previous, chunk) => {
+      const done = await previous;
+      const written = await Promise.all(chunk.map((card) => stores.cards.put({ ...card, owner: 'shared' })));
+      return [...done, ...written];
+    }, Promise.resolve([]));
+    return results.length;
+  };
+
+  return { listUsers, putSharedCards };
 }
 

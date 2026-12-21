@@ -116,9 +116,11 @@ Tuần 2, logic máy chủ chưa cần AWS:
 Tuần 3, đưa lên AWS:
 
 8. [ ] **người dùng** Trên tài khoản AWS: MFA cho root, một người dùng IAM để đưa lên (`AdministratorAccess` tạm thời, thu hẹp sau), AWS CLI đăng nhập bằng `aws configure sso` hoặc access key để ngoài kho git, cảnh báo ngân sách 1 USD.
-9. [ ] `server/template.yaml` (SAM): mỗi bản sáu bảng với số đơn vị theo `dynamodb.md` (`prod` 19 + 19, `dev` 6 + 6), TTL trên `expiresAt`, Lambda `api` 1.024 MB có function URL và CORS, quyền tối thiểu, giữ log 14 ngày. `sam deploy --config-env dev`.
+9. [x] `server/template.yaml` (SAM): mỗi bản bảy bảng với số đơn vị theo `dynamodb.md` (`prod` 18 + 18, `dev` 7 + 7), TTL trên `expiresAt`, Lambda `api` 1.024 MB có function URL và CORS, quyền tối thiểu, giữ log 14 ngày. `sam deploy --config-env dev`.
+   Viết xong 2026-12-21, chưa deploy (cần bước 8 trước). Số đơn vị mỗi bảng nằm trong khối `Mappings`, nên hai stage dùng chung một template. Lambda được đóng gói bằng `npm run build` (esbuild), vì esbuild của SAM không với tới `../dev-speak/src/shared`. Máy này chưa cài SAM CLI nên còn phải chạy `sam validate --lint`; gói đã được thử trọn vòng trên DynamoDB Local qua đúng đường mã thật (đăng ký, đăng nhập, gửi sự kiện, tải về), một lần băm đủ mạnh mất khoảng 370 ms ở đây.
 10. [ ] Đo một lần băm trên Lambda; mục tiêu dưới 1 giây.
-11. [ ] Lệnh của chủ app: `npm run invite`, `npm run reset -- <tên>`, `npm run users`, `npm run cards -- import`, đều bắt buộc `--stage`. Nạp 72 thẻ có sẵn vào `dev`.
+11. [x] Lệnh của chủ app: `npm run invite`, `npm run reset -- <tên>`, `npm run users`, `npm run cards -- import`, đều bắt buộc `--stage`. Nạp 72 thẻ có sẵn vào `dev`.
+   Xong 2026-12-21, là `src/entry/cli/`, chạy bằng `node --experimental-strip-types`. 12 bài kiểm thử. `cards.shared.json` chứa 72 thẻ có sẵn; đã nạp và xuất thử trên DynamoDB Local. Nạp vào `dev` trên AWS chờ bước 8. Cách dùng trong `server/README.md`.
 12. [ ] S3 bucket + CloudFront cho `expo export --platform web`; header CSP chặt. **người dùng** Kiểm tra mức miễn phí CloudFront trên tài khoản.
 
 Tuần 4, phía app:

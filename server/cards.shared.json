@@ -1,0 +1,578 @@
+[
+  {
+    "id": "client-1",
+    "topic": "client",
+    "vi": "Mở đầu cuộc gọi, hỏi khách muốn giải quyết gì trước",
+    "en": "Before we get into the details, what's the main problem you're trying to solve?",
+    "note": "Hỏi vấn đề trước, giải pháp sau. Nhấn vào \"main problem\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-1",
+    "topic": "standup",
+    "vi": "Hôm qua xong phần đăng nhập, hôm nay viết test",
+    "en": "Yesterday I wrapped up the login flow. Today I'm writing tests for it.",
+    "note": "\"Wrap up\" = hoàn tất.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-1",
+    "topic": "review",
+    "vi": "Góp ý nhỏ, không bắt buộc sửa",
+    "en": "Nit: could we rename this to make the intent clearer?",
+    "note": "\"Nit\" báo rằng góp ý này không chặn merge.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-1",
+    "topic": "explain",
+    "vi": "Nói nguyên nhân gốc của lỗi",
+    "en": "The root cause is that we're reading the size before the image finishes loading.",
+    "note": "Cấu trúc gọn: The root cause is that...",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-1",
+    "topic": "fintech",
+    "vi": "Khoản chi bị gửi hai lần",
+    "en": "The same expense was submitted twice, so it got flagged as a duplicate.",
+    "note": "\"Flag\" = đánh dấu để xem lại.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-1",
+    "topic": "casual",
+    "vi": "Rủ ai đó xem lỗi cùng",
+    "en": "Got a minute? This bug is driving me nuts.",
+    "note": "\"Drive me nuts\" = làm tôi phát điên. Thân mật.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-1",
+    "topic": "daily",
+    "vi": "Đáp lại \"How's it going?\"",
+    "en": "Pretty good, can't complain. How about you?",
+    "note": "Đây là câu chào, không cần kể chi tiết.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-1",
+    "topic": "interview",
+    "vi": "Giới thiệu bản thân trong một câu",
+    "en": "I'm a full-stack developer with six years of experience, mostly in React and React Native.",
+    "note": "Nói ngắn, rồi dừng để họ hỏi.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-2",
+    "topic": "client",
+    "vi": "Bạn chưa nghe rõ, nhờ khách nói lại phần cuối",
+    "en": "Sorry, I missed the last part. Could you say that again?",
+    "note": "Chỉ rõ phần bị lỡ nghe chuyên nghiệp hơn là chỉ nói \"Sorry?\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-2",
+    "topic": "standup",
+    "vi": "Đang kẹt vì chờ API",
+    "en": "I'm blocked on the API. I need the new endpoint before I can move forward.",
+    "note": "\"Blocked on\" + thứ mình đang chờ.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-2",
+    "topic": "review",
+    "vi": "Hỏi lý do chọn cách này",
+    "en": "What's the reasoning behind doing this in the component instead of the hook?",
+    "note": "Nhẹ hơn \"Why did you do this?\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-2",
+    "topic": "explain",
+    "vi": "Nêu cái được và mất",
+    "en": "The trade-off is that it's faster, but it uses more memory.",
+    "note": "\"Trade-off\" là từ cần dùng thành phản xạ.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-2",
+    "topic": "fintech",
+    "vi": "Người duyệt bị xóa làm quy trình kẹt",
+    "en": "When an approver leaves the workspace, their reports get stuck.",
+    "note": "\"Get stuck\" = bị kẹt.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-2",
+    "topic": "casual",
+    "vi": "Nó tự nhiên chạy được",
+    "en": "It just works now. No idea why, and I'm scared to touch it.",
+    "note": "Câu đùa quen thuộc của dân lập trình.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-2",
+    "topic": "daily",
+    "vi": "Hỏi cuối tuần của đồng nghiệp",
+    "en": "Did you do anything fun over the weekend?",
+    "note": "Câu mở chuyện quen thuộc đầu tuần.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-2",
+    "topic": "interview",
+    "vi": "Kể việc tự hào nhất",
+    "en": "The one I'm most proud of is a bug that nobody could reproduce at first.",
+    "note": "Mở đầu tạo tò mò trước khi kể.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-3",
+    "topic": "client",
+    "vi": "Tóm lại để chắc là hiểu đúng",
+    "en": "Let me make sure I've got this right: the export fails only for large files?",
+    "note": "\"I've got this right\" = tôi hiểu đúng.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-3",
+    "topic": "standup",
+    "vi": "Việc lâu hơn dự kiến",
+    "en": "This is taking longer than I expected, mostly because of the date handling.",
+    "note": "Thêm lý do ngắn để người nghe không phải hỏi.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-3",
+    "topic": "review",
+    "vi": "Lo code lỗi khi danh sách rỗng",
+    "en": "What happens here if the list is empty?",
+    "note": "Hỏi bằng câu hỏi để tác giả tự thấy lỗi.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-3",
+    "topic": "explain",
+    "vi": "Đưa khuyến nghị giữa hai cách",
+    "en": "We have two options. I'd go with the first one because it's easier to roll back.",
+    "note": "\"I'd go with\" = tôi sẽ chọn.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-3",
+    "topic": "fintech",
+    "vi": "Hỏi ai là người duyệt cuối",
+    "en": "Who has the final say on reports over a thousand dollars?",
+    "note": "\"Have the final say\" = có quyền quyết định cuối.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-3",
+    "topic": "casual",
+    "vi": "Chê code cũ rối",
+    "en": "This file is a hot mess. Whoever wrote it... oh wait, it was me.",
+    "note": "\"Hot mess\" = một mớ hỗn độn. Chỉ dùng khi thân.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-3",
+    "topic": "daily",
+    "vi": "Kể cuối tuần ở nhà nghỉ",
+    "en": "Not much. I mostly stayed in and caught up on sleep.",
+    "note": "\"Catch up on sleep\" = ngủ bù.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-3",
+    "topic": "interview",
+    "vi": "Nói về đóng góp Expensify",
+    "en": "I've been contributing to Expensify's open-source app since 2024, with over a hundred pull requests merged.",
+    "note": "Nói \"contributing to\", không nói \"working at\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-4",
+    "topic": "client",
+    "vi": "Xin vài giây suy nghĩ",
+    "en": "Good question. Give me a second to think about that.",
+    "note": "Dùng câu này thay cho im lặng hoặc \"ờ...\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-4",
+    "topic": "standup",
+    "vi": "Gần xong, chỉ còn chỗ lặt vặt",
+    "en": "I'm almost done. Just tying up a few loose ends.",
+    "note": "\"Loose ends\" = mấy việc nhỏ còn sót.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-4",
+    "topic": "review",
+    "vi": "Duyệt PR",
+    "en": "Looks good to me. Nice cleanup!",
+    "note": "Viết tắt trong chat: LGTM.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-4",
+    "topic": "explain",
+    "vi": "Giải thích bằng lời đơn giản",
+    "en": "In plain English, the app is asking the same question fifty times.",
+    "note": "Hợp khi nói với người không làm kỹ thuật.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-4",
+    "topic": "fintech",
+    "vi": "Số tiền không khớp",
+    "en": "The totals don't match. We're off by one cent because of rounding.",
+    "note": "\"Off by\" = lệch một khoảng.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-4",
+    "topic": "casual",
+    "vi": "Đưa thẳng lên, không chờ nữa",
+    "en": "Screw it, let's ship it and see what breaks.",
+    "note": "Suồng sã. Không dùng với khách.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-4",
+    "topic": "daily",
+    "vi": "Nói về trời nóng ở Hà Nội",
+    "en": "It's crazy hot in Hanoi right now. I'm basically living next to the fan.",
+    "note": "\"Crazy hot\" = nóng kinh khủng.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-4",
+    "topic": "interview",
+    "vi": "Kể một lần bạn sai",
+    "en": "I got that one wrong at first. What I learned was to check the assumption before writing code.",
+    "note": "Nhận lỗi, rồi nói bài học cụ thể.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-5",
+    "topic": "client",
+    "vi": "Chưa biết câu trả lời, hẹn phản hồi trong ngày",
+    "en": "I don't know off the top of my head, but I'll get back to you by end of day.",
+    "note": "\"Off the top of my head\" = nói ngay mà không cần tra.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-5",
+    "topic": "standup",
+    "vi": "Không có gì cản trở",
+    "en": "No blockers on my end.",
+    "note": "\"On my end\" = phía tôi.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-5",
+    "topic": "review",
+    "vi": "Đồng ý và sẽ sửa",
+    "en": "Good catch. I'll fix that.",
+    "note": "\"Good catch\" = bạn tinh mắt đấy.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-5",
+    "topic": "explain",
+    "vi": "Nói về trường hợp hiếm",
+    "en": "It's an edge case, but when it happens, people lose their data.",
+    "note": "Nêu hậu quả, không chỉ nêu độ hiếm.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-5",
+    "topic": "fintech",
+    "vi": "Cần lưu lại ai đã đổi gì",
+    "en": "We need an audit trail, so we can see who changed what and when.",
+    "note": "\"Audit trail\" = lịch sử thay đổi để kiểm tra.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-5",
+    "topic": "casual",
+    "vi": "Mất cả chiều cho một lỗi vặt",
+    "en": "I spent all afternoon on a typo. Classic.",
+    "note": "\"Classic\" = đúng kiểu thường gặp.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-5",
+    "topic": "daily",
+    "vi": "Xin lỗi vì vào họp muộn",
+    "en": "Sorry I'm late, my last call ran over.",
+    "note": "\"Run over\" = kéo dài quá giờ.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-5",
+    "topic": "interview",
+    "vi": "Cần thêm thông tin trước khi trả lời",
+    "en": "Can I ask a couple of questions before I jump in?",
+    "note": "\"Jump in\" = bắt tay vào làm.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-6",
+    "topic": "client",
+    "vi": "Báo tin xấu: sẽ trễ hai ngày",
+    "en": "Heads up: this is going to take two more days. Here's why.",
+    "note": "Báo sớm, nói con số, rồi đưa lý do.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-6",
+    "topic": "standup",
+    "vi": "Nhờ ai đó xem PR hôm nay",
+    "en": "Could someone take a look at my PR today? It's a small one.",
+    "note": "Nói rõ PR nhỏ sẽ dễ được nhận hơn.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-6",
+    "topic": "review",
+    "vi": "Không đồng ý một cách lịch sự",
+    "en": "I see where you're coming from, but I'd rather keep them separate. Here's my thinking.",
+    "note": "Thừa nhận trước, rồi mới phản biện.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-6",
+    "topic": "explain",
+    "vi": "Đây chỉ là cách tạm",
+    "en": "This is a band-aid. It stops the bleeding, but we still need a real fix.",
+    "note": "\"Band-aid\" = miếng vá tạm.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-6",
+    "topic": "fintech",
+    "vi": "Hoàn tiền cho nhân viên",
+    "en": "Once the report is approved, the employee gets reimbursed.",
+    "note": "Phát âm: ree-im-BURST.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-6",
+    "topic": "casual",
+    "vi": "Đồng tình mạnh",
+    "en": "Yeah, hard agree. That API is a pain to work with.",
+    "note": "\"A pain\" = rất phiền.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-6",
+    "topic": "daily",
+    "vi": "Phải đi bây giờ",
+    "en": "I've got to run. Talk to you tomorrow!",
+    "note": "\"Got to\" đọc nhanh thành \"gotta\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-6",
+    "topic": "interview",
+    "vi": "Vừa nghĩ vừa nói",
+    "en": "Let me think out loud for a moment.",
+    "note": "Người phỏng vấn muốn nghe cách bạn nghĩ.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-7",
+    "topic": "client",
+    "vi": "Khách thêm việc ngoài phạm vi, bạn từ chối khéo",
+    "en": "I'm happy to do that, but it's outside what we agreed on. Want me to quote it separately?",
+    "note": "\"Quote\" ở đây là báo giá.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-7",
+    "topic": "standup",
+    "vi": "Muốn bàn riêng sau họp",
+    "en": "Let's take this offline. I'll ping you after standup.",
+    "note": "\"Take it offline\" = bàn riêng sau.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-7",
+    "topic": "review",
+    "vi": "Đề nghị để lại làm PR sau",
+    "en": "That's a fair point, but it's out of scope for this PR. I'll open a follow-up.",
+    "note": "\"Follow-up\" = việc hoặc PR tiếp theo.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-7",
+    "topic": "explain",
+    "vi": "Không đáng làm lúc này",
+    "en": "It's doable, but I don't think it's worth it right now.",
+    "note": "\"Doable\" = làm được.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-7",
+    "topic": "fintech",
+    "vi": "Tránh trừ tiền hai lần khi gọi lại",
+    "en": "If the request is retried, we have to make sure we don't charge them twice.",
+    "note": "Đây là ý của \"idempotent\" nói bằng lời thường.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-7",
+    "topic": "casual",
+    "vi": "Nói thật lòng trong chat",
+    "en": "To be honest, I'd just rewrite it.",
+    "note": "Trong chat viết TBH. Hay gặp thêm: IMO, AFAIK, FWIW.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-7",
+    "topic": "daily",
+    "vi": "Âm thanh bị ngắt quãng",
+    "en": "You're breaking up a little. Can you hear me okay?",
+    "note": "\"Break up\" ở đây là mất tiếng.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-7",
+    "topic": "interview",
+    "vi": "Hỏi lại về nhóm",
+    "en": "What does a good first three months look like in this role?",
+    "note": "Câu hỏi ngược tốt cho cuối buổi.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-8",
+    "topic": "client",
+    "vi": "Đề nghị làm phần nhỏ trước",
+    "en": "How about we start with the smallest version and go from there?",
+    "note": "\"Go from there\" = rồi tính tiếp từ đó.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-8",
+    "topic": "standup",
+    "vi": "Đang điều tra lỗi, chưa rõ nguyên nhân",
+    "en": "I'm still digging into the crash. I can reproduce it, but I don't have a root cause yet.",
+    "note": "\"Dig into\" = đào sâu tìm hiểu.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-8",
+    "topic": "review",
+    "vi": "Có thể làm vỡ chỗ khác",
+    "en": "I'm worried this could break the offline flow. Did we test that?",
+    "note": "\"We\" nghe cùng phe hơn \"you\".",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-8",
+    "topic": "explain",
+    "vi": "Nói mức độ chắc chắn",
+    "en": "I'm about eighty percent sure. I'd like to confirm it with a quick test.",
+    "note": "Nói mức tự tin giúp khách tin bạn hơn.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "fintech-8",
+    "topic": "fintech",
+    "vi": "Hóa đơn bị mờ, không đọc được",
+    "en": "The receipt is too blurry to read, so someone has to enter it by hand.",
+    "note": "receipt: chữ p câm, đọc là rih-SEET.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-8",
+    "topic": "casual",
+    "vi": "Bàn chuyện vặt quá lâu",
+    "en": "I think we're bikeshedding. Let's just pick one and move on.",
+    "note": "\"Bikeshedding\" = tranh cãi chuyện nhỏ nhặt.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "daily-8",
+    "topic": "daily",
+    "vi": "Giới thiệu Tết với người nước ngoài",
+    "en": "Next week is Tet, our Lunar New Year. Pretty much the whole country shuts down.",
+    "note": "\"Shut down\" = đóng cửa, nghỉ hết.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-8",
+    "topic": "interview",
+    "vi": "Nói về mức lương mong muốn",
+    "en": "I'm looking for something around three thousand a month, depending on the scope.",
+    "note": "Nói con số rồi dừng lại.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-9",
+    "topic": "client",
+    "vi": "Hỏi khách cái gì gấp nhất",
+    "en": "If you could only fix one thing this week, what would it be?",
+    "note": "Câu hỏi rất tốt để tìm ưu tiên thật.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "standup-9",
+    "topic": "standup",
+    "vi": "Đổi ưu tiên vì có lỗi trên production",
+    "en": "I had to switch gears yesterday because of a production issue.",
+    "note": "\"Switch gears\" = chuyển sang việc khác.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "review-9",
+    "topic": "review",
+    "vi": "Phần này khó đọc",
+    "en": "I had a hard time following this part. Could we split it up?",
+    "note": "Nói về trải nghiệm của mình, không chê tác giả.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "explain-9",
+    "topic": "explain",
+    "vi": "AI viết code này và bạn đã kiểm tra",
+    "en": "I used AI for the first draft, then I reviewed it and tested the edge cases myself.",
+    "note": "Nói thẳng, kèm việc bạn chịu trách nhiệm.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-9",
+    "topic": "casual",
+    "vi": "Khen giải pháp hay",
+    "en": "Oh, that's slick. I'm totally stealing that.",
+    "note": "\"Slick\" = gọn và hay.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "interview-9",
+    "topic": "interview",
+    "vi": "Nói về múi giờ",
+    "en": "I'm in Hanoi, so I can overlap with your mornings, but I don't work nights.",
+    "note": "Đổi \"mornings\" theo múi giờ của khách.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "client-10",
+    "topic": "client",
+    "vi": "Kết thúc cuộc gọi, chốt việc tiếp theo",
+    "en": "So, next steps: I'll send a short plan tomorrow, and you'll share the logs. Sound good?",
+    "note": "\"Sound good?\" là cách chốt tự nhiên.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  },
+  {
+    "id": "casual-10",
+    "topic": "casual",
+    "vi": "Lỗi chỉ có trên máy người khác",
+    "en": "Weird, it works on my machine.",
+    "note": "Câu meme kinh điển, thường nói đùa.",
+    "updatedAt": "2026-12-18T00:00:00.000Z"
+  }
+]
